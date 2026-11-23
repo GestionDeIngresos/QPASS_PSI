@@ -2,19 +2,19 @@
 
 QPass — Gestión de ingresos y accesos a eventos. Manual técnico. Fecha de corte: 23/11/2026.
 
-Documento de entrega del sistema publicado en https://qpass-psi.vercel.app. Copia editable: docs/Manual_Tecnico_QPass.docx. El contenido del manual se incorpora al README del repositorio. Código de aplicación integrado en Main: commit 07bcd9b. Los datos pendientes de confirmación del equipo se identifican expresamente.
+Documento de entrega del sistema publicado en https://qpass-psi.vercel.app. Copia editable: docs/Manual_Tecnico_QPass.docx. El contenido del manual se incorpora al README del repositorio. Código de aplicación integrado en Main: commit 07bcd9b. El enlace público del video se añadirá cuando el equipo lo publique en YouTube.
 
 ## Integrantes - Roles
 
-Dev A: [PENDIENTE: nombre completo]. Implementación inicial, administración, QR, accesos, reportes e integración general; despliegue y revisión transversal.
+Alan Gael Herbas Robles — Team Leader.
 
-Dev B: [PENDIENTE: nombre completo; rama Bullain]. Recargas, saldos, conversión, ajustes y devoluciones presenciales.
+Cristhian Rafael Bullain Giovani — BD Master.
 
-Dev C: [PENDIENTE: nombre completo]. Negocios, productos, ayudantes y solicitudes de devolución virtual.
+Cesar Antonio Aliaga Luizaga — Git Master.
 
-Dev D: [PENDIENTE: nombre completo; rama Aliaga]. Compra para terceros, reportes de entradas, ventas de ayudantes y protección de operaciones financieras.
+Jhonatan Antonio Aguilar Zambrana — QA.
 
-Los roles anteriores son responsabilidades del equipo de desarrollo y no equivalen a los permisos de las cuentas del sistema.
+Estas son responsabilidades del equipo de desarrollo y no equivalen a los permisos de las cuentas del sistema.
 
 ## Introducción:
 
@@ -34,7 +34,9 @@ Límites de la demostración: la validación de un comprobante de pago compara i
 
 ## Link al Video ilustrativo en YouTube (de 2 a 5 minutos máximo)
 
-[PENDIENTE: enlace del video de YouTube del equipo, de 2 a 5 minutos]. El video debe mostrar acceso por rol, compra, QR, recarga, consumo, devolución y panel administrativo, sin exponer claves privadas.
+Video ilustrativo: VIDEO_DEMOSTRACION_QPASS.mp4, guardado en la carpeta local de contexto para su publicación por el equipo. [PENDIENTE: enlace público de YouTube].
+
+Video MP4 de 4 minutos y 28 segundos, resolución 1600 × 900, con rótulos explicativos en español y sin narración. El recorrido muestra inicio de sesión y los ocho roles; incluye una entrada gratuita, una recarga de un punto de demostración y una venta de cinco puntos. No constituye una grabación de aceptación exhaustiva de las 63 historias de usuario ni una prueba de transferencia bancaria. El archivo y su guía de escenas se entregan separados del repositorio.
 
 ## Listado de los Requisitos Funcionales del Sistema
 
@@ -252,7 +254,7 @@ Producción administrada en Vercel y Supabase; no hay un servidor físico propio
 
 ## Requerimientos de Software (server/ hosting/BD)
 
-Desarrollo/servidor: Node.js 24.x y npm; Git; Next.js 16.4.6 y React 19.2.8. Supabase administrado con PostgreSQL 17.11, Auth, Data API/RPC y Storage. El entorno de OCR requiere compatibilidad con módulos nativos Linux al desplegar. Docker Desktop solo es necesario si se acuerda entregar una alternativa contenerizada.
+Desarrollo/servidor: Node.js 24.x y npm; Git; Next.js 16.4.6 y React 19.2.8. Supabase administrado con PostgreSQL 17.11, Auth, Data API/RPC y Storage. El entorno de OCR requiere compatibilidad con módulos nativos Linux al desplegar. La solución actual no necesita Docker.
 
 ## Instalación y configuración: Instrucciones detalladas sobre cómo instalar el software, configurar los componentes necesarios y establecer la conexión con otros sistemas o bases de datos +credenciales de acceso al host si es requerido
 
@@ -340,7 +342,7 @@ Repositorio: https://github.com/GestionDeIngresos/QPASS_PSI. Rama principal real
 
 ## Versión final entregada del proyecto, integrada en la RAMA MAIN
 
-La versión integrada de la aplicación está en Main, commit 07bcd9b, e incorpora correcciones de los bloques A, B, C y D, pagos QR con comprobante, permisos, interfaz y hosting. El documento se versiona junto al código; los commits posteriores de documentación no cambian esa referencia funcional.
+La versión integrada de la aplicación está en Main e incorpora las entregas del equipo, pagos QR con comprobante, permisos, interfaz y hosting. El commit 07bcd9b identifica la integración funcional y los commits posteriores mantienen las correcciones y documentación de entrega.
 
 ## Entrega compilados ejecutables
 
@@ -348,23 +350,23 @@ QPass es una aplicación web, por lo que no se entrega un .exe o APK. La salida 
 
 ## Ramas Actualizada por cada Developer
 
-Se integraron en Main las entregas de Bullain (B), C y Aliaga (D). La sincronización actual de las ramas personales y los nombres exactos de A/C deben ser confirmados por el equipo antes de la entrega; no se modificaron ramas personales al preparar este manual.
+Las entregas de desarrollo se integraron en Main. El Git Master coordina la sincronización de las ramas personales; al preparar este manual se verifica la rama principal contra origin/Main. Las ramas personales no se cambian ni se sincronizan automáticamente como parte de la documentación.
 
 ## Dockerizado Del Backend y FrontEnd, Base de Datos
 
-Estado: la entrega vigente se ejecuta en Vercel + Supabase administrado. No hay Dockerfile, compose ni imagen de QPass entregados y validados. [PENDIENTE: confirmar si la rúbrica exige esta alternativa]. No se declara contenerización completada.
+No se implementó Docker. La solución elegida y utilizada para la entrega es Next.js alojado en Vercel y Supabase administrado para PostgreSQL, autenticación y archivos. La rúbrica permite esta modalidad de alojamiento.
 
 ## Proceso de dokerizado, Configuración
 
-Si el docente exige Docker, falta implementar y probar una imagen Node.js 24 con dependencias nativas de OCR/PDF, compilación de Next y ejecución de servidor, además de definir la conexión al servicio de datos. Un PostgreSQL vacío en un contenedor no sustituye por sí solo Auth, Storage ni las APIs de Supabase. Esta alternativa requiere una tarea técnica y una validación separadas.
+No aplica un proceso de dockerizado en la entrega actual. No se distribuyen Dockerfile, archivo compose ni imágenes propias. La configuración reproducible se encuentra en package-lock.json, .env.example, vercel.json y database/. No es necesario instalar Docker para acceder al sitio ni para ejecutar el desarrollo conectado a Supabase.
 
 ## Como hacer Correr, Acceso credenciales:
 
-Puesta en marcha disponible hoy: npm ci → configurar .env.local → npm run build → npm run start, o abrir el dominio publicado. No existen órdenes docker compose del proyecto que puedan documentarse como probadas.
+Puesta en marcha: npm ci → configurar .env.local → npm run build → npm run start. En producción basta abrir https://qpass-psi.vercel.app. Las cuentas de aplicación se indican en el apartado de roles y credenciales; las claves de infraestructura se configuran de forma privada.
 
 ## base datos
 
-La base de producción es administrada por Supabase, no un contenedor PostgreSQL del equipo. La instalación alternativa soportada en esta entrega es un proyecto Supabase nuevo con database/01_esquema_actual.sql y los ejemplos parametrizados.
+La base de datos no se dockeriza: se utiliza PostgreSQL 17.11 de Supabase, junto con sus servicios de Auth y Storage. Para otra instalación se crea un proyecto Supabase nuevo y se aplican database/01_esquema_actual.sql y los ejemplos parametrizados según el procedimiento del manual.
 
 ## Roles Admin, User, etc
 
