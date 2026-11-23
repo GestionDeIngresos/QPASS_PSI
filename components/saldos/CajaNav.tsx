@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { RolCaja } from '@/lib/saldos/types'
-export function CajaNav({ rol }: { rol: RolCaja }) {
+export function CajaNav({ rol, horizontal = false }: { rol: RolCaja; horizontal?: boolean }) {
   const ruta = usePathname()
   const enlaces = [
     {
@@ -18,14 +18,14 @@ export function CajaNav({ rol }: { rol: RolCaja }) {
   return (
     <nav
       aria-label={`Navegación ${rol}`}
-      className="flex flex-wrap gap-3 border-b border-border px-6 py-4"
+      className={horizontal ? 'flex gap-2 overflow-x-auto px-4 py-3' : 'flex flex-col gap-2 px-4 py-4'}
     >
       {enlaces.map((e) => (
         <Link
           key={e.href}
           href={e.href}
           aria-current={ruta === e.href ? 'page' : undefined}
-          className={`rounded-lg px-3 py-2 text-sm font-bold ${ruta === e.href ? 'bg-pink text-white' : 'text-muted hover:text-cyan'}`}
+          className={`whitespace-nowrap rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${ruta === e.href ? 'border-pink bg-pink/10 text-white' : 'border-transparent text-muted hover:bg-white/5 hover:text-white'}`}
         >
           {e.texto}
         </Link>

@@ -49,7 +49,7 @@ export function CerrarSesionButton({ className }: { className?: string }) {
       >
         <h2 id={tituloId} className="text-xl font-bold">¿Cerrar sesión?</h2>
         <p id={descripcionId} className="mt-3 text-sm text-muted">Tendrás que iniciar sesión de nuevo para acceder a tu cuenta.</p>
-        {error && <p role="alert" className="mt-4 rounded-lg border border-pink/50 bg-pink/10 p-3 text-sm text-pink">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-lg border border-pink/50 bg-pink/10 p-3 text-sm text-accent">{error}</p>}
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button type="button" autoFocus disabled={cargando} onClick={() => modal.current?.close()} className="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold text-muted transition hover:border-white hover:text-white disabled:opacity-50">
             Cancelar

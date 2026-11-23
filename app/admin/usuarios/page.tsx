@@ -26,12 +26,12 @@ const ERRORES: Record<string, string> = {
   sin_clave: 'Falta configurar SUPABASE_SERVICE_ROLE_KEY en el servidor.',
 }
 
-const BOTON = 'rounded-md px-3 py-1.5 text-[11px] font-bold transition'
+const BOTON = 'rounded-md px-3 py-1.5 text-[12px] font-bold transition'
 
 function RolBadge({ rol }: { rol: Rol }) {
   const info = ROL_INFO[rol]
   return (
-    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${info.estilo}`}>
+    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${info.estilo}`}>
       {info.etiqueta}
     </span>
   )
@@ -40,7 +40,7 @@ function RolBadge({ rol }: { rol: Rol }) {
 function EstadoBadge({ activo }: { activo: boolean }) {
   return (
     <span
-      className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+      className={`inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${
         activo ? 'border-green-400 text-green-400' : 'border-red-500 text-red-500'
       }`}
     >
@@ -117,7 +117,7 @@ export default async function UsuariosPage({
       </div>
 
       {ERRORES[codigoError] && (
-        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {ERRORES[codigoError]}
         </p>
       )}
@@ -134,7 +134,7 @@ export default async function UsuariosPage({
             {/* Escritorio: tabla */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
-                <thead className="text-[10px] uppercase tracking-wide text-muted">
+                <thead className="text-[12px] uppercase tracking-wide text-muted">
                   <tr className="border-b border-border">
                     <th className="px-3 py-3 font-semibold">Nombre</th>
                     <th className="px-3 py-3 font-semibold">Email</th>

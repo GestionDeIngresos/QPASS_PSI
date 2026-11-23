@@ -5,7 +5,7 @@ import type { CompraConEntradas } from "../../types/compras";
 import { generarComprobantePdf } from "../../lib/compras/pdf";
 
 const base =
-  "inline-flex w-full items-center justify-center rounded-lg border border-[#231B45] bg-[#16112E] px-4 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:border-[#FF007A]/60 sm:w-auto";
+  "inline-flex w-full items-center justify-center rounded-lg border border-border bg-card px-4 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:border-[#FF007A]/60 sm:w-auto";
 
 export function DescargarComprobante({ compra }: { compra: CompraConEntradas }) {
   const [cargando, setCargando] = useState(false);

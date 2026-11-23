@@ -47,7 +47,7 @@ export function VentaDemostracion({ catalogo }: { catalogo: CatalogoVenta }) {
       {(['Nueva venta', 'Comprobante', 'Historial', 'Dashboard'] as const).map(v => <button key={v} type="button" className={boton} aria-current={vista === v ? 'page' : undefined}
         disabled={v === 'Comprobante' && !venta} onClick={() => setVista(v)}>{v} · demo</button>)}
     </nav>
-    {error && <p role="alert" className="text-pink">{error}</p>}
+    {error && <p role="alert" className="text-accent">{error}</p>}
     {vista === 'Nueva venta' && <>
       <p className="text-sm text-muted">Prueba sugerida: selecciona Bebidas y añade 3 aguas de 5 puntos. Saldo inicial: 100; compra: 15; saldo final: 85.</p>
       <fieldset disabled={confirmada} className="space-y-5">

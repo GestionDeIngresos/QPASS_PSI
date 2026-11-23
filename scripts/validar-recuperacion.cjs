@@ -54,14 +54,22 @@ function montar(archivo, opciones = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText
   const exports = {}
+  const storageMock = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) }
+  const recuperacion = {}
+  const codigoContexto = ts.transpileModule(fs.readFileSync('lib/auth/recuperacion.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  }).outputText
+  vm.runInNewContext(codigoContexto, { exports: recuperacion, URL, URLSearchParams, sessionStorage: storageMock })
+  if (opciones.recuperacionPrevia) recuperacion.guardarRecuperacion(session)
   const context = {
     exports, URL, URLSearchParams,
     window: { location: { href: opciones.url ?? 'http://localhost:3000/reset-password', origin: 'http://localhost:3000' } },
-    sessionStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
+    sessionStorage: storageMock,
     require(name) {
       if (name === 'react') return react
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx }
-      if (name === '@/lib/supabase/client') return { createClient: () => client }
+      if (name === '@/lib/supabase/client') return { createClient: () => client, createPasswordRecoveryClient: () => client }
+      if (name === '@/lib/auth/recuperacion') return recuperacion
       if (name === 'next/link') return { default: 'Link' }
       if (name === '@/components/AuthCard') return { AuthCard: 'AuthCard' }
       if (name === '@/components/ui/Input') return { Input: 'Input' }
@@ -129,6 +137,11 @@ async function main() {
       c.input('Nueva contraseña', a); c.input('Confirmar contraseña', b); await c.enviar()
     }
     assert.equal(c.llamadas.cambiar.length, 0)
+  })
+  await probar('evento anterior al montaje conserva la recuperación verificada', async () => {
+    const c = montar(reset, { recuperacionPrevia: true }); await c.listo(); assert.ok(c.form())
+    const reutilizado = montar(reset, { recuperacionPrevia: true, url: 'http://localhost:3000/reset-password?code=no-intercambiado' })
+    await reutilizado.listo(); assert.equal(reutilizado.form(), undefined)
   })
   await probar('éxito cambia contraseña y cierra sesión local antes del login', async () => {
     const c = montar(reset, { recuperacion: true }); await c.listo()

@@ -86,7 +86,7 @@ export function FotoAcceso({ onFoto, onPreparando, disabled = false, maxBytes = 
       <img src={preview.url} alt={`Foto seleccionada para registrar ${contexto}`} className="max-h-64 w-full rounded-lg object-contain"/>
       <p className="break-all text-xs text-muted">{preview.nombre}</p>
     </div>}
-    {error && <p role="alert" className="text-sm text-pink">{error}</p>}
+    {error && <p role="alert" className="text-sm text-accent">{error}</p>}
     <p className="text-xs text-muted">JPG, PNG o WEBP · máximo {maxBytes / 1048576} MB. Puedes reemplazarla antes de confirmar {contexto}.</p>
   </div>
 }

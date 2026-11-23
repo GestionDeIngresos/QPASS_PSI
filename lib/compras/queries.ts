@@ -53,7 +53,7 @@ function normalizar(row: any): EntradaConEvento | null {
 export async function getUsuarioActual() {
   if (USE_MOCK) return { id: "mock-user" };
   const sesion = await obtenerSesionActual();
-  return sesion?.perfil?.activo === true ? sesion.user : null;
+  return sesion?.perfil?.activo === true && sesion.perfil.rol === 'cliente' ? sesion.user : null;
 }
 
 /** Entradas asignadas al usuario (usuario_destino_id). La RLS es la segunda barrera de seguridad. */
@@ -90,6 +90,7 @@ export async function getCompra(compraId: string): Promise<CompraConEntradas | n
     cargos_servicio: Number(compra.cargos_servicio),
     total: Number(compra.total),
     estado_pago: compra.estado_pago,
+    metodo_pago: compra.metodo_pago ?? 'simulado',
     comprobante_url: compra.comprobante_url,
     creado_en: compra.creado_en,
     para_terceros: compra.para_terceros === true,
@@ -97,7 +98,7 @@ export async function getCompra(compraId: string): Promise<CompraConEntradas | n
     // Sin snapshot confirmado no se puede mostrar un precio del catálogo como histórico.
     entradas: (compra.entradas ?? []).map((e: CompraConEntradas['entradas'][number]) => ({
       id: String(e.id), compra_id: String(e.compra_id), estado: e.estado, creado_en: e.creado_en,
-      tipo_ticket: { id: String(e.tipo_ticket.id), nombre: e.tipo_ticket.nombre, precio: null },
+      tipo_ticket: { id: String(e.tipo_ticket.id), nombre: e.tipo_ticket.nombre, precio: compra.metodo_pago === 'qr_comprobante' || compra.metodo_pago === 'gratuito' ? e.tipo_ticket.precio : null },
       evento: {
         id: String(e.evento.id), titulo: e.evento.titulo, foto_url: e.evento.foto_url,
         ubicacion: e.evento.ubicacion, fecha_evento: e.evento.fecha_evento, tipo_acceso: e.evento.tipo_acceso,

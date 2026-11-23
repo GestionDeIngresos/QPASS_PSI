@@ -24,7 +24,7 @@ function EstadoBadge({ activo }: { activo: boolean }) {
   return (
     <span
       className={`inline-block rounded-full border px-3 py-0.5 text-xs font-bold uppercase ${
-        activo ? 'border-green-400 text-green-400' : 'border-pink/70 text-pink'
+        activo ? 'border-green-400 text-green-400' : 'border-pink/70 text-accent'
       }`}
     >
       {activo ? 'Activo' : 'Inactivo'}

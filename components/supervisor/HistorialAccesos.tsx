@@ -28,13 +28,13 @@ function Registro({ registro: r }: { registro: Acceso }) {
     } catch { setError('No se pudo confirmar la operación. Revisa el historial antes de repetirla.') } })
   }
   return <article className="space-y-3 rounded-2xl border border-border bg-card p-5">
-    <div className="flex flex-wrap justify-between gap-2"><h2 className="font-bold">{r.nombre} · #{r.id}</h2><p className={r.resultado === 'permitido' ? 'text-cyan' : 'text-pink'}>{r.resultado}{r.eliminado ? ' · Eliminado del historial operativo' : ''}</p></div>
+    <div className="flex flex-wrap justify-between gap-2"><h2 className="font-bold">{r.nombre} · #{r.id}</h2><p className={r.resultado === 'permitido' ? 'text-cyan' : 'text-accent'}>{r.resultado}{r.eliminado ? ' · Eliminado del historial operativo' : ''}</p></div>
     <p className="text-xs text-muted">{new Intl.DateTimeFormat('es-BO', { timeZone: 'America/La_Paz', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(r.registrado_en))}</p>
     {r.observacion && <p className="whitespace-pre-wrap text-sm">{r.observacion}</p>}
     {r.fotoFirmada ? <a href={r.fotoFirmada} target="_blank" rel="noreferrer" className="text-sm text-cyan underline">Ver foto del momento</a> : <p className="text-xs text-muted">Foto no disponible</p>}
     {r.reportes.map(p => <p key={p.id} className="text-sm text-muted">Reporte #{p.id}: {p.descripcion} · <span className="text-cyan">{p.estado}</span></p>)}
     {!!r.correcciones.length && <details className="text-xs text-muted"><summary>Historial de correcciones</summary>{r.correcciones.map((c, i) => <p key={`${c.fecha}-${i}`} className="mt-2">{c.motivo} · {c.antes} → {c.despues}</p>)}</details>}
-    <div className="flex flex-wrap gap-3">{!r.eliminado && <><button onClick={() => abrir('editar')} className="rounded-lg border border-cyan px-3 py-2 text-xs text-cyan">Editar</button><button onClick={() => abrir('eliminar')} className="rounded-lg border border-pink px-3 py-2 text-xs text-pink">Eliminar</button></>}<button onClick={() => abrir('reportar')} className="rounded-lg border border-border px-3 py-2 text-xs">Reportar error</button></div>
+    <div className="flex flex-wrap gap-3">{!r.eliminado && <><button onClick={() => abrir('editar')} className="rounded-lg border border-cyan px-3 py-2 text-xs text-cyan">Editar</button><button onClick={() => abrir('eliminar')} className="rounded-lg border border-pink px-3 py-2 text-xs text-accent">Eliminar</button></>}<button onClick={() => abrir('reportar')} className="rounded-lg border border-border px-3 py-2 text-xs">Reportar error</button></div>
     <dialog ref={dialogo} onCancel={e => { if (pendiente) e.preventDefault() }} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-card p-6 text-white backdrop:bg-black/75 backdrop:backdrop-blur-sm" aria-label="Gestionar registro de acceso">
       {modal && <form key={modal} onSubmit={enviar} className="space-y-4"><h2 className="text-xl font-bold">{modal === 'reportar' ? 'Reportar un error' : modal === 'eliminar' ? 'Eliminar registro' : 'Corregir registro'}</h2>
         <p className="text-xs text-muted">Las correcciones quedan registradas. Editar o eliminar un acceso no reactiva una entrada usada.</p>
@@ -42,7 +42,7 @@ function Registro({ registro: r }: { registro: Acceso }) {
           {modal === 'editar' && <><label className="block text-sm">Resultado<select name="resultado" className={`${campo} mt-2`} defaultValue={r.resultado}><option value="permitido">Permitido</option><option value="denegado">Denegado</option></select></label><textarea name="observacion" aria-label="Observación" className={campo} defaultValue={r.observacion} maxLength={1000} placeholder="Observación"/></>}
           <textarea name="motivo" aria-label="Motivo de la corrección" className={campo} minLength={5} maxLength={500} required placeholder="Motivo de la corrección o eliminación"/>
         </>}
-        {error && <p role="alert" className="text-sm text-pink">{error}</p>}
+        {error && <p role="alert" className="text-sm text-accent">{error}</p>}
         <div className="flex justify-end gap-3"><button type="button" disabled={pendiente} onClick={() => dialogo.current?.close()} className="rounded-lg border border-border px-4 py-2">Cancelar</button><button disabled={pendiente} className="rounded-lg bg-pink px-4 py-2 font-bold">{pendiente ? 'Guardando…' : 'Confirmar'}</button></div>
       </form>}
     </dialog>

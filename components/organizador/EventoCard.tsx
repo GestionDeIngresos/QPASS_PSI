@@ -27,16 +27,16 @@ export function EventoCard({ evento }: { evento: EventoPropio }) {
     <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div className="relative">
         <EventImage id={evento.id} titulo={evento.titulo} fotoUrl={evento.fotoUrl} className="h-36 w-full" />
-        <span className={`absolute left-3 top-3 rounded-md px-2.5 py-1 text-[10px] font-bold uppercase backdrop-blur ${insignia.clase}`}>
+        <span className={`absolute left-3 top-3 rounded-md px-2.5 py-1 text-[12px] font-bold uppercase backdrop-blur ${insignia.clase}`}>
           {insignia.texto}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[11px] font-bold text-pink">{rangoEvento(evento.fechaInicio, evento.fechaFin)}</p>
+        <p className="text-[12px] font-bold text-accent">{rangoEvento(evento.fechaInicio, evento.fechaFin)}</p>
         <h2 className="mt-1 text-xl font-bold text-white">{evento.titulo}</h2>
         <p className="mt-1 text-sm text-muted">{lugar}</p>
-        <p className="mt-1 text-[11px] font-bold text-pink">Tipo: {tipo}</p>
+        <p className="mt-1 text-[12px] font-bold text-accent">Tipo: {tipo}</p>
 
         <div className="mt-auto grid grid-cols-1 gap-2 pt-5 sm:grid-cols-3">
           <Link href={`/organizador/eventos/${evento.id}/editar`} className={`${BOTON} bg-cyan text-black hover:opacity-90`}>
@@ -66,7 +66,7 @@ export function EventoCard({ evento }: { evento: EventoPropio }) {
         </div>
 
         {tieneVentas && (
-          <p className="mt-3 text-[11px] text-muted">
+          <p className="mt-3 text-[12px] text-muted">
             Tiene {evento.estadisticas.entradasVendidas} entradas vendidas: no se puede eliminar.
           </p>
         )}

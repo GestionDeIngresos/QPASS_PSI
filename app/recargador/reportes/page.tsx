@@ -19,7 +19,7 @@ export default async function Page({
       {!reportes.length && (
         <p>No tienes reportes registrados en tus eventos asignados.</p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-6">
         {reportes.map((r) => (
           <article
             className="space-y-2 rounded-xl border border-border bg-card p-5"
@@ -29,7 +29,7 @@ export default async function Page({
               Reporte #{r.id} · Recarga #{r.recargaId}
             </h2>
             <p
-              className={r.estado === 'solucionado' ? 'text-cyan' : 'text-pink'}
+              className={r.estado === 'solucionado' ? 'text-cyan' : 'text-accent'}
             >
               {r.estado === 'solucionado'
                 ? 'Solucionado'

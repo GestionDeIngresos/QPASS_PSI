@@ -58,6 +58,7 @@ async function vista(archivo, contexto, datosCatalogo = { estado: 'pendiente' },
     '@/components/ayudante/EstadoAsignacion': { EstadoAsignacion },
     '@/components/ayudante/CatalogoCarrito': carrito,
     '@/components/ayudante/VentaIntegrada': { VentaIntegrada: () => { throw new Error('Integración real no esperada en este fixture'); } },
+    '@/components/ayudante/VentaDemostracion': { VentaDemostracion: () => { throw new Error('Demostración no solicitada en este fixture'); } },
     '@/lib/ayudante/catalogo-server': { obtenerCatalogoAyudante: async () => datosCatalogo },
     '@/lib/ayudante/ventas-model': modeloVentas,
     '@/lib/ayudante/ventas-server': { obtenerResumenVentas: async () => ({ estado: 'pendiente' }), obtenerHistorialVentas: async () => ({ estado: 'pendiente' }) },
@@ -137,6 +138,7 @@ async function pruebas() {
   }
   await probar('middleware protege todas las rutas nuevas sin sesión', async () => {
     const m = cargar('middleware.ts', {
+      '@/lib/auth/roles': cargar('lib/auth/roles.ts'),
       'next/server': require('next/server'),
       '@supabase/ssr': { createServerClient: () => ({ auth: { getClaims: async () => ({ data: null, error: null }) } }) },
     })
@@ -155,7 +157,8 @@ async function pruebas() {
     for (const [ruta, html] of paginas) {
       for (const [href] of pantallas) assert.ok(html.includes(`href="${href}"`))
       assert.ok(html.includes('aria-current="page"'))
-      assert.ok(html.includes('Cerrar sesión'))
+      assert.ok(html.includes('Mi Cuenta'))
+      assert.doesNotMatch(html, /Cerrar sesión/)
       assert.doesNotMatch(html, /<form[^>]*method="post"|<video/)
       if (ruta.endsWith('/nueva')) assert.match(html, /disabled=""[^>]*>Confirmar cobro/)
       if (ruta.endsWith('/historial')) assert.match(html, /<fieldset disabled=""/)
@@ -166,7 +169,8 @@ async function pruebas() {
     for (const archivo of archivos) assert.doesNotMatch(fs.readFileSync(archivo, 'utf8'), /\.rpc\(|\.insert\(|\.update\(|\.delete\(|['"]use server['"]|service.role/i)
     const contracts = fs.readFileSync('lib/ayudante/contracts.ts', 'utf8')
     assert.match(contracts, /import type \{ IdentidadQr \}/)
-    assert.match(fs.readFileSync('components/MenuCuenta.tsx', 'utf8'), /ayudante: \[\{ href: '\/ayudante'/)
+    assert.equal(cargar('lib/auth/roles.ts').rutaInicioRol('ayudante'), '/ayudante')
+    assert.doesNotMatch(fs.readFileSync('components/MenuCuenta.tsx', 'utf8'), /href: '\/ayudante'/)
   })
   console.log(`${total} pruebas aisladas correctas. Auth/asignaciones reales: pendientes.`)
 }

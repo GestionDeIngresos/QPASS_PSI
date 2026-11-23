@@ -97,7 +97,7 @@ export default function RegisterPage() {
 
       <p className="text-center text-sm text-white">
         ¿Ya tienes cuenta?{' '}
-        <Link href="/login" className="font-semibold text-pink hover:underline">Inicia sesión</Link>
+        <Link href="/login" className="font-semibold text-accent hover:underline">Inicia sesión</Link>
       </p>
     </AuthCard>
   )

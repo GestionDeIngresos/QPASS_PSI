@@ -9,7 +9,7 @@ export default async function AyudantePage() {
   const { asignacion } = await obtenerContextoAyudante();
   const lectura: LecturaResumen = asignacion.estado === 'asignado' ? await obtenerResumenVentas(asignacion.eventoId) : { estado: 'pendiente' };
   return <>
-    <div><p className="text-xs font-bold uppercase tracking-widest text-pink">Tu jornada</p><h1 className="mt-2 text-3xl font-extrabold">Dashboard</h1>
+    <div><p className="text-xs font-bold uppercase tracking-widest text-accent">Tu jornada</p><h1 className="mt-2 text-3xl font-extrabold">Dashboard</h1>
       <p className="mt-2 text-sm text-muted">Consulta tu actividad y prepara la atención de tu punto de venta.</p></div>
     <EstadoAsignacion asignacion={asignacion} />
     <ResumenVentas lectura={lectura} />

@@ -71,13 +71,13 @@ export function QrFisicosPanel({ eventos, lote }: { eventos: { id: number; titul
         </fieldset>
       </form>
     </div>
-    {error && <p role="alert" className="rounded-lg border border-pink/50 bg-pink/10 p-4 text-sm text-pink">{error}</p>}
+    {error && <p role="alert" className="rounded-lg border border-pink/50 bg-pink/10 p-4 text-sm text-accent">{error}</p>}
     {aviso && <p role="status" className="rounded-lg border border-cyan/50 bg-cyan/10 p-4 text-sm text-cyan">{aviso}</p>}
     {lote && <>
       <button type="button" onClick={() => window.print()} className="rounded-lg border border-cyan px-5 py-2.5 text-sm font-bold text-cyan">Imprimir / Guardar como PDF</button>
       <section className="lote-qr rounded-2xl border border-border bg-card p-6">
         <h2 className="mb-5 text-xl font-bold">{lote.evento} · Lote #{lote.id}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{lote.codigos.map(qr => <article key={qr.codigo} className="manilla-qr break-inside-avoid rounded-xl bg-white p-4 text-center text-black"><QrCode value={qr.codigo} size={150}/><p className="mt-2 break-all font-mono text-[10px]">{qr.codigo}</p><p className="mt-1 text-xs">{qr.vinculado ? 'Vinculada' : 'Sin vincular'}</p></article>)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{lote.codigos.map(qr => <article key={qr.codigo} className="manilla-qr break-inside-avoid rounded-xl bg-white p-4 text-center text-black"><QrCode value={qr.codigo} size={150}/><p className="mt-2 break-all font-mono text-[12px]">{qr.codigo}</p><p className="mt-1 text-xs">{qr.vinculado ? 'Vinculada' : 'Sin vincular'}</p></article>)}</div>
       </section>
       <style>{`@media print { body:has(.lote-qr) { visibility: hidden; } .lote-qr, .lote-qr * { visibility: visible; } .lote-qr { position: absolute; inset: 0; border: none; background: white; color: black; } .lote-qr > div { display: grid; grid-template-columns: repeat(3, 1fr); } .manilla-qr { break-inside: avoid; } }`}</style>
     </>}

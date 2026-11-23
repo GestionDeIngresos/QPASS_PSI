@@ -67,6 +67,7 @@ export async function guardarEventoCompleto(
         error: 'No se puede quitar un ticket que ya tiene entradas vendidas. Déjalo y pon su cantidad en 0.',
       }
     if (error.code === '42501') return { ok: false, error: 'No tienes permisos para guardar este evento.' }
+    if (error.message === 'CUPO_RESERVADO') return { ok: false, error: 'Hay clientes pagando estas entradas. Conserva su cupo y tipos de entrada hasta que terminen o venza su reserva.' }
     if (error.code === 'P0001') return { ok: false, error: error.message }
     return { ok: false, error: `No se pudo guardar el evento (${error.message}).` }
   }

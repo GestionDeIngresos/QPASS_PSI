@@ -3,17 +3,15 @@ import { redirect } from 'next/navigation'
 import { AuthCard } from '@/components/AuthCard'
 import { EditarPerfilForm } from '@/components/cuenta/EditarPerfilForm'
 import { separarNombre } from '@/lib/admin/usuarios'
-import { createClient } from '@/lib/supabase/server'
+import { obtenerSesionActual } from '@/lib/auth/sesion'
 
 export const metadata: Metadata = { title: 'Editar perfil · QPass' }
 
 // /mi-cuenta/perfil → HU 5: el usuario actualiza sus datos personales
 export default async function EditarPerfilPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) redirect('/login?next=/mi-cuenta/perfil')
+  const sesion = await obtenerSesionActual()
+  if (!sesion) redirect('/login?next=/mi-cuenta/perfil')
+  const { supabase, user } = sesion
 
   const { data: perfil } = await supabase
     .from('usuarios')

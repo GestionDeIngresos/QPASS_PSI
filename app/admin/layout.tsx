@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex flex-wrap items-center gap-4">
             <div className="text-right leading-tight">
               <p className="text-sm font-semibold text-white">{perfil.nombre}</p>
-              <p className="text-xs font-semibold text-pink">Rol: Admin</p>
+              <p className="text-xs font-semibold text-accent">Rol: Admin</p>
             </div>
             <AccionesCuenta perfil={{ ...perfil, correo: user.email ?? '' }} />
           </div>

@@ -6,15 +6,10 @@ import { createClient } from '@/lib/supabase/client'
 import { AuthCard } from '@/components/AuthCard'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { aceptarRecuperacionImplicita, borrarRecuperacion, guardarRecuperacion, leerRecuperacion } from '@/lib/auth/recuperacion'
 
 type Estado = 'verificando' | 'invalido' | 'listo' | 'actualizado' | 'completado'
-const RECUPERACION = 'qpass:recuperacion'
-const ENLACE_INVALIDO = 'El enlace no es válido, venció o ya fue utilizado. Solicita uno nuevo y ábrelo en el mismo navegador y dispositivo.'
-
-// Contexto de interfaz por pestaña, sin tokens ni contraseñas. La API valida la sesión.
-function borrarRecuperacion() {
-  try { sessionStorage.removeItem(RECUPERACION) } catch { /* Almacenamiento deshabilitado. */ }
-}
+const ENLACE_INVALIDO = 'El enlace no es válido, venció o ya fue utilizado. Solicita uno nuevo y abre el correo más reciente.'
 
 export default function ResetPasswordPage() {
   const supabase = createClient()
@@ -40,12 +35,7 @@ export default function ResetPasswordPage() {
       if (!activo) return
       if (evento === 'PASSWORD_RECOVERY' && sesion && !errorUrl) {
         usuarioRecuperacion.current = sesion.user.id
-        try {
-          sessionStorage.setItem(RECUPERACION, JSON.stringify({
-            usuario: sesion.user.id,
-            vence: Math.min((sesion.expires_at ?? 0) * 1000, Date.now() + 15 * 60 * 1000),
-          }))
-        } catch { /* El flujo puede continuar sin persistencia. */ }
+        guardarRecuperacion(sesion)
         setEstado('listo')
       } else if (evento === 'SIGNED_OUT') {
         invalidar()
@@ -54,18 +44,30 @@ export default function ResetPasswordPage() {
 
     void (async () => {
       try {
+        if (errorUrl) { invalidar(); return }
+        // Los correos nuevos no dependen del navegador que los solicitó.
+        // Mantener además la compatibilidad con enlaces PKCE anteriores.
+        const recuperada = await aceptarRecuperacionImplicita(supabase, url)
+        if (!activo) return
+        if (recuperada === false) { invalidar(); return }
         // El SDK ya intercambia el código PKCE. No consumir el enlace dos veces.
         const { error: errorInicial } = await supabase.auth.initialize()
         if (!activo) return
-        if (errorUrl || errorInicial) { invalidar(); return }
+        if (recuperada !== true && errorInicial) { invalidar(); return }
         const { data: { user }, error: errorUsuario } = await supabase.auth.getUser()
         if (!activo) return
         if (errorUsuario || !user) { invalidar(); return }
         if (usuarioRecuperacion.current === user.id) return
-        let contexto: { usuario?: string; vence?: number } | null = null
-        try { contexto = JSON.parse(sessionStorage.getItem(RECUPERACION) ?? 'null') } catch { /* Sin contexto. */ }
-        // Solo reanudar una recuperación iniciada en esta pestaña y aún vigente.
-        if (!url.searchParams.has('code') && !url.hash && contexto?.usuario === user.id && typeof contexto.vence === 'number' && contexto.vence > Date.now()) {
+        const contexto = leerRecuperacion()
+        // El SDK puede haber completado la recuperación antes de montar la página.
+        // Leer su contexto y la URL actual, ya limpia, en lugar de exigir que el
+        // evento se haya observado en este efecto. Un código que sigue en la URL
+        // no fue intercambiado: no aceptarlo por tener otra sesión abierta.
+        const actual = new URL(window.location.href)
+        const hashActual = new URLSearchParams(actual.hash.slice(1))
+        const callbackPendiente = actual.searchParams.has('code') || actual.searchParams.has('token_hash') ||
+          hashActual.has('access_token') || hashActual.has('refresh_token')
+        if (!callbackPendiente && contexto?.usuario === user.id && contexto.vence > Date.now()) {
           usuarioRecuperacion.current = user.id
           setEstado('listo')
         } else {
@@ -133,7 +135,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthCard title="Nueva contraseña" subtitle="Ingresa tu nueva contraseña para continuar.">
       {estado === 'verificando' && <p role="status" className="text-center text-sm text-muted">Verificando enlace de recuperación…</p>}
-      {estado === 'invalido' && <p role="alert" className="text-center text-sm text-pink">{ENLACE_INVALIDO}</p>}
+      {estado === 'invalido' && <p role="alert" className="text-center text-sm text-accent">{ENLACE_INVALIDO}</p>}
       {estado === 'listo' && <form onSubmit={handleSubmit}>
         <Input label="Nueva contraseña" aria-label="Nueva contraseña" type="password" autoComplete="new-password" minLength={8} disabled={loading} placeholder="Mínimo 8 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} required />
         <Input label="Confirmar contraseña" aria-label="Confirmar contraseña" type="password" autoComplete="new-password" minLength={8} disabled={loading} placeholder="Repite tu contraseña" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
@@ -148,11 +150,11 @@ export default function ResetPasswordPage() {
       </div>}
       {estado === 'completado' && <div role="status" className="space-y-4 text-center text-sm">
         <p className="text-cyan">Contraseña actualizada. La sesión temporal se cerró.</p>
-        <a href="/login" className="font-semibold text-pink hover:underline">Iniciar sesión con la nueva contraseña</a>
+        <a href="/login" className="font-semibold text-accent hover:underline">Iniciar sesión con la nueva contraseña</a>
       </div>}
       {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
       {(estado === 'invalido' || estado === 'listo') && <p className="mt-6 text-center text-sm">
-        <Link href="/forgot-password" className="font-semibold text-pink hover:underline">Solicitar otro enlace</Link>
+        <Link href="/forgot-password" className="font-semibold text-accent hover:underline">Solicitar otro enlace</Link>
       </p>}
     </AuthCard>
   )

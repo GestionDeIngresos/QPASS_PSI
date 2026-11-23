@@ -9,7 +9,7 @@ export async function reportarEntrada(input: ReporteInput): Promise<ResultadoRep
   if (!datos) return { ok: false, error: 'Selecciona una entrada y describe el problema con entre 5 y 2000 caracteres.' };
   try {
     const sesion = await obtenerSesionActual();
-    if (!sesion || sesion.perfil?.activo !== true) return { ok: false, error: 'Inicia sesión con una cuenta activa para enviar el reporte.' };
+    if (!sesion || sesion.perfil?.activo !== true || sesion.perfil.rol !== 'cliente') return { ok: false, error: 'Inicia sesión con una cuenta cliente activa para enviar el reporte.' };
     const { data, error } = await sesion.supabase.rpc('reportar_entrada_propia', {
       p_entrada: datos.entradaId, p_descripcion: datos.descripcion, p_solicitud: input.solicitudId,
     });

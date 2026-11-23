@@ -21,8 +21,8 @@ const ERRORES: Record<string, string> = {
 function DisponibleBadge({ disponible }: { disponible: boolean }) {
   return (
     <span
-      className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-        disponible ? 'border-green-400 text-green-400' : 'border-pink/70 text-pink'
+      className={`inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${
+        disponible ? 'border-green-400 text-green-400' : 'border-pink/70 text-accent'
       }`}
     >
       {disponible ? 'Activo' : 'Inactivo'}
@@ -30,7 +30,7 @@ function DisponibleBadge({ disponible }: { disponible: boolean }) {
   )
 }
 
-const BTN = 'rounded-md px-3 py-1.5 text-[11px] font-bold transition'
+const BTN = 'rounded-md px-3 py-1.5 text-[12px] font-bold transition'
 const SELECT = 'rounded-lg border border-border bg-bg px-3 py-2 text-xs font-semibold text-white outline-none transition focus:border-pink [color-scheme:dark]'
 
 // /negocio/productos → HU 56: catálogo de productos por negocio
@@ -145,7 +145,7 @@ export default async function ProductosPage({
         </p>
       )}
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {error}
         </p>
       )}
@@ -171,7 +171,7 @@ export default async function ProductosPage({
           {/* Escritorio: tabla */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead className="text-[10px] uppercase tracking-wide text-muted">
+              <thead className="text-[12px] uppercase tracking-wide text-muted">
                 <tr className="border-b border-border">
                   <th className="px-3 py-3 font-semibold">Nombre</th>
                   <th className="px-3 py-3 font-semibold">Descripción</th>

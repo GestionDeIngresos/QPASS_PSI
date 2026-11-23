@@ -3,12 +3,13 @@ import { useState, useTransition } from 'react'
 import { localizarTicket } from '@/lib/saldos/actions'
 import { LectorQr } from '@/components/qr/LectorQr'
 import type { TicketLocalizado } from '@/lib/saldos/types'
-export function TicketExtraviado() {
+export function TicketExtraviado({ eventos }: { eventos: { id: number; titulo: string }[] }) {
   const [codigo, setCodigo] = useState(''),
-    [evento, setEvento] = useState(''),
+    [evento, setEvento] = useState(String(eventos[0]?.id ?? '')),
     [mensaje, setMensaje] = useState('')
   const [ticket, setTicket] = useState<TicketLocalizado | null>(null)
   const [pendiente, startTransition] = useTransition()
+  if (!eventos.length) return <p className="rounded-xl border border-border p-5 text-muted">No hay eventos disponibles para esta consulta.</p>
   return (
     <form
       className="space-y-4 rounded-2xl border border-border bg-card p-6"
@@ -39,12 +40,9 @@ export function TicketExtraviado() {
         emite otro.
       </p>
       <label className="block">
-        Número del evento
-        <input
+        Evento
+        <select
           required
-          type="number"
-          min="1"
-          max="2147483647"
           value={evento}
           onChange={(e) => {
             setEvento(e.target.value)
@@ -52,7 +50,7 @@ export function TicketExtraviado() {
           }}
           disabled={pendiente}
           className="mt-2 w-full rounded-lg border border-border bg-bg p-3"
-        />
+        >{eventos.map(e => <option key={e.id} value={e.id}>{e.titulo}</option>)}</select>
       </label>
       <LectorQr
         disabled={pendiente}

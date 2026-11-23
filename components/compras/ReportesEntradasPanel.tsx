@@ -71,14 +71,14 @@ export function ReportesEntradasPanel({ datos }: { datos: DatosReportes }) {
           try { if (ultimaClave.current) sessionStorage.removeItem(ultimaClave.current); } catch { setError('No se pudo iniciar otra solicitud. Revisa el almacenamiento del navegador.'); return; }
           ultimaClave.current = null; setConfirmacion(''); setDescripcion(''); setError('');
         }}>Nuevo reporte</Button></>}
-        {error && <p role="alert" className="text-sm text-pink">{error}</p>}
+        {error && <p role="alert" className="text-sm text-accent">{error}</p>}
       </form>
       <h3 className="text-lg font-bold">Mis reportes</h3>
       <p className="text-xs text-muted">Solo aparecen los reportes enviados desde tu cuenta. El comprador y el destinatario no ven los reportes del otro.</p>
       {datos.reportes.length === 0 ? <p className="text-sm text-muted">Todavía no enviaste reportes.</p> : <ul className="grid gap-4 md:grid-cols-2">
         {datos.reportes.map(r => <li key={r.id} className="min-w-0 rounded-xl border border-border bg-card p-4">
           <div className="flex flex-wrap justify-between gap-2"><span className="font-semibold">Reporte #{r.id} · Entrada #{r.entrada_id}</span>
-            <span className={r.estado === 'solucionado' ? 'text-cyan' : 'text-pink'}>{r.estado === 'solucionado' ? 'Solucionado' : 'Pendiente'}</span></div>
+            <span className={r.estado === 'solucionado' ? 'text-cyan' : 'text-accent'}>{r.estado === 'solucionado' ? 'Solucionado' : 'Pendiente'}</span></div>
           <p className="mt-2 break-words text-sm font-bold">{r.evento}</p>
           <p className="mt-2 whitespace-pre-wrap break-words text-sm">{r.descripcion}</p>
           <p className="mt-3 text-xs text-muted">{new Intl.DateTimeFormat('es-BO', { timeZone: 'America/La_Paz', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(r.creado_en))}</p>

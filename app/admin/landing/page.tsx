@@ -33,7 +33,7 @@ export default async function AdminLandingPage({
       <h1 className="mb-6 text-3xl font-extrabold text-white">Editar eventos de Landing Page</h1>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {error}
         </p>
       )}
@@ -62,14 +62,14 @@ export default async function AdminLandingPage({
                 >
                   <Link href={`/admin/landing?id=${e.id}`} className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-white">{e.titulo}</p>
-                    <p className="truncate text-[11px] text-muted">
+                    <p className="truncate text-[12px] text-muted">
                       {formatearFecha(e.fecha_evento, { conAnio: true })} · {e.ubicacion ?? 'Sin ubicación'}
                     </p>
                   </Link>
                   <form action={alternarCarrusel} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={e.id} />
                     <input type="hidden" name="visible" value={String(!e.destacado_carrusel)} />
-                    <span className={`text-[11px] font-semibold ${e.destacado_carrusel ? 'text-cyan' : 'text-muted'}`}>
+                    <span className={`text-[12px] font-semibold ${e.destacado_carrusel ? 'text-cyan' : 'text-muted'}`}>
                       {e.destacado_carrusel ? 'Visible' : 'Oculto'}
                     </span>
                     <button
@@ -99,15 +99,15 @@ export default async function AdminLandingPage({
           ) : (
             <form action={guardarRapido} className="space-y-4">
               <input type="hidden" name="id" value={seleccionado.id} />
-              <label className="block text-[11px] font-bold uppercase tracking-wide text-muted">
+              <label className="block text-[12px] font-bold uppercase tracking-wide text-muted">
                 Título del evento
                 <input name="titulo" defaultValue={seleccionado.titulo} required minLength={3} maxLength={160} className={`${campo} mt-1.5 normal-case`} />
               </label>
-              <label className="block text-[11px] font-bold uppercase tracking-wide text-muted">
+              <label className="block text-[12px] font-bold uppercase tracking-wide text-muted">
                 Ubicación
                 <input name="ubicacion" defaultValue={seleccionado.ubicacion ?? ''} required minLength={3} maxLength={255} className={`${campo} mt-1.5 normal-case`} />
               </label>
-              <label className="block text-[11px] font-bold uppercase tracking-wide text-muted">
+              <label className="block text-[12px] font-bold uppercase tracking-wide text-muted">
                 Descripción
                 <textarea name="descripcion" defaultValue={seleccionado.descripcion ?? ''} rows={5} maxLength={5000} className={`${campo} mt-1.5 normal-case`} />
               </label>

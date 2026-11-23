@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
-import { aceptarSolicitud } from './actions'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import { aceptarSolicitud, rechazarSolicitud } from './actions'
+import { BotonConfirmar } from '@/components/admin/BotonConfirmar'
 import { useRouter } from 'next/navigation'
 
 export type SolicitudEncargado = {
@@ -28,6 +29,9 @@ export function SolicitudesCliente({
   const [mensajeAccion, setMensajeAccion] = useState<MensajeAccion | null>(null)
   const [pendiente, startTransition] = useTransition()
   const [aceptandoId, setAceptandoId] = useState<number | null>(null)
+  const [porConfirmar, setPorConfirmar] = useState<SolicitudEncargado | null>(null)
+  const confirmacion = useRef<HTMLDialogElement>(null)
+  const operando = useRef(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -37,15 +41,22 @@ export function SolicitudesCliente({
     return () => document.removeEventListener('keydown', esc)
   }, [modal])
 
-  function aceptar(s: SolicitudEncargado) {
-    if (!window.confirm(`¿Registrar una devolución SIMULADA de ${s.monto} puntos? No se realizará una transferencia bancaria.`)) return
+  function aceptar(s: SolicitudEncargado, rechazar = false) {
+    if (operando.current) return
+    operando.current = true
     setAceptandoId(s.id)
     setMensajeAccion(null)
     startTransition(async () => {
-      const r = await aceptarSolicitud(s.id)
-      setMensajeAccion({ solicitudId: s.id, texto: r.error ?? `Devolución simulada registrada: ${r.referencia}.` })
-      if (r.ok) router.refresh()
-      setAceptandoId(null)
+      try {
+        const r = rechazar ? await rechazarSolicitud(s.id) : await aceptarSolicitud(s.id)
+        setMensajeAccion({ solicitudId: s.id, texto: r.error ?? (rechazar ? 'Solicitud rechazada. Los puntos reservados se liberaron.' : `Devolución simulada registrada: ${r.referencia}.`) })
+        if (r.ok) router.refresh()
+      } catch {
+        setMensajeAccion({ solicitudId: s.id, texto: 'No se conoce el resultado. Reintenta esta misma solicitud o revisa el historial; no se descontará dos veces.' })
+      } finally {
+        operando.current = false
+        setAceptandoId(null)
+      }
     })
   }
 
@@ -84,7 +95,7 @@ export function SolicitudesCliente({
               <p className="line-clamp-2 text-xs font-semibold uppercase tracking-wide text-muted">
                 {s.eventoTitulo}
               </p>
-              <p className="mt-2 text-xl font-extrabold text-pink">{s.monto} pts.</p>
+              <p className="mt-2 text-xl font-extrabold text-accent">{s.monto} pts.</p>
               <p className="mt-1 text-sm text-muted">
                 Solicitado por:{' '}
                 <span className="font-semibold text-white">{s.correo}</span>
@@ -103,24 +114,47 @@ export function SolicitudesCliente({
                 <button
                   type="button"
                   onClick={() => setModal(s)}
-                  className="rounded-lg border border-border px-4 py-2 text-xs font-bold text-white transition hover:border-pink/50 hover:text-pink"
+                  className="rounded-lg border border-border px-4 py-2 text-xs font-bold text-white transition hover:border-pink/50 hover:text-accent"
                 >
                   Ver QR Bancario
                 </button>
                 <button
                   type="button"
-                  disabled={esPendiente}
+                  disabled={pendiente}
                   aria-busy={esPendiente}
-                  onClick={() => aceptar(s)}
+                  onClick={() => { setPorConfirmar(s); confirmacion.current?.showModal() }}
                   className="rounded-lg bg-pink px-4 py-2 text-xs font-bold text-white shadow-[0_0_16px_rgba(255,0,122,0.3)] transition hover:bg-pink-hover disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {esPendiente ? 'Procesando…' : 'Aceptar Solicitud'}
                 </button>
+                <form action={() => aceptar(s, true)}>
+                  <BotonConfirmar mensaje="¿Rechazar esta solicitud y liberar los puntos reservados?" disabled={pendiente} className="rounded-lg border border-pink px-4 py-2 text-xs font-bold text-accent disabled:opacity-40">Rechazar solicitud</BotonConfirmar>
+                </form>
               </div>
             </div>
           )
         })}
       </div>
+
+      <dialog
+        ref={confirmacion}
+        aria-labelledby="confirmar-devolucion-titulo"
+        aria-describedby="confirmar-devolucion-descripcion"
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-card p-6 text-white shadow-[0_0_40px_rgba(157,0,255,0.25)] backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+      >
+        <h2 id="confirmar-devolucion-titulo" className="text-xl font-bold">Confirmar devolución</h2>
+        <p id="confirmar-devolucion-descripcion" className="mt-3 text-sm text-muted">
+          ¿Registrar una devolución simulada de {porConfirmar?.monto} puntos? No se realizará una transferencia bancaria.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <button type="button" autoFocus onClick={() => confirmacion.current?.close()} className="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold text-muted hover:text-white">Cancelar</button>
+          <button type="button" disabled={pendiente} onClick={() => {
+            if (!porConfirmar || !confirmacion.current?.open) return
+            confirmacion.current.close()
+            aceptar(porConfirmar)
+          }} className="rounded-lg bg-pink px-5 py-2.5 text-sm font-bold hover:bg-pink-hover disabled:opacity-40">Sí, confirmar</button>
+        </div>
+      </dialog>
 
       {/* Modal QR */}
       {modal && (
@@ -152,7 +186,7 @@ export function SolicitudesCliente({
               </p>
               <p className="mt-0.5 text-muted">
                 Monto:{' '}
-                <span className="font-bold text-pink">{modal.monto} pts.</span>
+                <span className="font-bold text-accent">{modal.monto} pts.</span>
               </p>
             </div>
 

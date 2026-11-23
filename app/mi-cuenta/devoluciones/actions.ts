@@ -6,6 +6,20 @@ import { idValido, importeValido, uuidValido } from '@/lib/saldos/validacion'
 
 const PATH = '/mi-cuenta/devoluciones'
 
+export async function cancelarSolicitud(solicitudId: number): Promise<{ ok?: true; error?: string }> {
+  const sesion = await obtenerSesionActual()
+  if (!sesion?.perfil?.activo) return { error: 'Debes iniciar sesión para continuar.' }
+  if (!idValido(solicitudId)) return { error: 'Solicitud inválida.' }
+  try {
+    const { error } = await sesion.supabase.rpc('cancelar_solicitud_devolucion', { p_solicitud: solicitudId })
+    if (error) return { error: error.message === 'SOLICITUD_YA_PROCESADA' ? 'La solicitud ya fue procesada y no puede cancelarse.' : mensajeRpc(error.message) }
+    for (const ruta of [PATH, '/mi-cuenta/saldos', '/devolucion/solicitudes']) revalidatePath(ruta)
+    return { ok: true }
+  } catch {
+    return { error: 'No se conoce el resultado. Revisa tus solicitudes o reintenta cancelar esta misma solicitud.' }
+  }
+}
+
 type EventoInfo = { eventoId: number; disponible: string }
 
 function mensajeRpc(msg: string): string {
@@ -44,7 +58,11 @@ export async function solicitarDevolucion(
     return { error: 'Evento inválido.' }
   }
 
-  const archivo = formData.get('archivo')
+  let archivo = formData.get('archivo')
+  if (!(archivo instanceof File) && formData.get('archivoRuta')) {
+    const { recuperarArchivoPrivado } = await import('@/lib/archivos/servidor')
+    archivo = await recuperarArchivoPrivado(formData, sesion.supabase, 'devoluciones', `${sesion.user.id}/${eventoId}/${solicitud}.`)
+  }
   if (!(archivo instanceof File) || archivo.size === 0) {
     return { error: 'Selecciona una imagen del QR bancario.' }
   }
@@ -108,7 +126,7 @@ export async function solicitarDevolucion(
   }
 
   // Subir archivo al bucket devoluciones con ruta del servidor.
-  const { error: errorUpload } = await sesion.supabase.storage
+  const { error: errorUpload } = formData.get('archivoRuta') ? { error: null } : await sesion.supabase.storage
     .from('devoluciones')
     .upload(ruta, archivo, { contentType: archivo.type, upsert: false })
   if (errorUpload) {

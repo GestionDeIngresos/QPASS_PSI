@@ -9,7 +9,7 @@ const PREGUNTAS = [
   },
   {
     p: '¿Cómo creo un evento?',
-    r: 'Crea una cuenta y envía una solicitud para ser organizador. Cuando el administrador la apruebe podrás configurar tu evento (fotos, tickets, fecha y tipo de acceso).',
+    r: 'Solicita una cuenta de organizador escribiendo al correo del administrador: admin@qpass.app. El administrador crea tu cuenta o te asigna el rol Organizador. Una vez habilitada, entra a tu panel y selecciona «Solicitar crear evento» para enviar los datos del evento a revisión.',
   },
   {
     p: '¿Es seguro pagar aquí?',
@@ -21,7 +21,7 @@ const PREGUNTAS = [
 export function Faq() {
   return (
     <section id="faq" className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-14 md:px-10">
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-pink">Ayuda &amp; soporte</p>
+      <p className="mb-2 text-[12px] font-bold uppercase tracking-widest text-accent">Ayuda &amp; soporte</p>
       <h2 className="mb-6 text-2xl font-extrabold text-white md:text-3xl">Preguntas Frecuentes</h2>
       <div className="max-w-2xl space-y-3">
         {PREGUNTAS.map(({ p, r }) => (

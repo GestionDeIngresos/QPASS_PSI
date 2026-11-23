@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
+import { rutaInicioRol } from '@/lib/auth/roles'
 
 // Rutas que exigen sesión (por prefijo). /admin y /organizador ya quedan cubiertas para el Sprint 2.
 const RUTAS_PROTEGIDAS = ['/eventos', '/compra', '/mis-compras', '/admin', '/organizador', '/supervisor', '/ayudante', '/mi-cuenta', '/negocio', '/devolucion', '/recargador']
@@ -47,6 +48,7 @@ export async function middleware(request: NextRequest) {
     url.search = ''
     if (next) url.searchParams.set('next', next)
     const respuesta = NextResponse.redirect(url)
+    respuesta.headers.set('Cache-Control', 'private, no-store')
     supabaseResponse.cookies.getAll().forEach((c) => respuesta.cookies.set(c))
     return respuesta
   }
@@ -55,7 +57,14 @@ export async function middleware(request: NextRequest) {
     return redirigir('/login', pathname + search)
   }
   if (autenticado && RUTAS_SOLO_INVITADOS.some((base) => coincide(pathname, base))) {
-    return redirigir('/eventos')
+    // Un JWT firmado puede seguir vigente después de revocar su sesión.
+    // Usar la misma comprobación que los layouts antes de sacar al usuario
+    // de /login evita el ciclo /login -> panel -> /login.
+    const { data: usuarioActual, error: errorUsuario } = await supabase.auth.getUser()
+    if (!errorUsuario && usuarioActual.user) {
+      const { data: perfil } = await supabase.from('usuarios').select('rol, activo').eq('id', usuarioActual.user.id).maybeSingle()
+      if (perfil?.activo === true) return redirigir(rutaInicioRol(perfil.rol))
+    }
   }
 
   return supabaseResponse

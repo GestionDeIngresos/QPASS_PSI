@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { CatalogoCarrito } from './CatalogoCarrito';
 import { LectorQr } from '@/components/qr/LectorQr';
@@ -17,24 +17,33 @@ export function VentaIntegrada({ catalogo }: { catalogo: CatalogoVenta }) {
   const [mensaje, setMensaje] = useState('');
   const [version, setVersion] = useState(0);
   const [ocupado, iniciar] = useTransition();
+  const enviando = useRef(false);
   const resumen = resumirCarrito(catalogo, carrito);
   const bloqueado = ocupado || intento !== null;
   function cambiarCodigo(v: string) { setCodigo(v); setAsistente(null); setMensaje(''); }
   function cambiarCarrito(v: Carrito) { setCarrito(v); setAsistente(null); setMensaje(''); }
   function consultar() {
+    if (enviando.current) return;
+    enviando.current = true;
     iniciar(async () => {
-      const r = await consultarAsistenteVenta(catalogo.eventoId, carrito.negocioId, codigo);
-      if (r.ok) { setAsistente(r); setMensaje(''); } else { setAsistente(null); setMensaje(r.mensaje); }
+      try {
+        const r = await consultarAsistenteVenta(catalogo.eventoId, carrito.negocioId, codigo);
+        if (r.ok) { setAsistente(r); setMensaje(''); } else { setAsistente(null); setMensaje(r.mensaje); }
+      } catch {
+        setAsistente(null); setMensaje('No se pudo consultar el saldo. Revisa la conexión y vuelve a intentarlo. No se realizó ningún cobro.');
+      } finally { enviando.current = false; }
     });
   }
   function cobrar() {
-    if (!resumen.ok || !carrito.lineas.length) return;
+    if (enviando.current || !asistente || !resumen.ok || !carrito.lineas.length) return;
+    enviando.current = true;
     const solicitud = intento ?? { eventoId: catalogo.eventoId, negocioId: carrito.negocioId,
       codigo: codigo.trim(), lineas: carrito.lineas, solicitudId: crypto.randomUUID(), totalEsperado: resumen.total };
     setIntento(solicitud);
     iniciar(async () => {
       try { setResultado(await confirmarCobro(solicitud)); }
       catch { setResultado({ estado: 'incierto', mensaje: 'No se conoce el resultado. Reintenta la misma solicitud o revisa el historial.' }); }
+      finally { enviando.current = false; }
     });
   }
   function nueva() {
@@ -51,7 +60,7 @@ export function VentaIntegrada({ catalogo }: { catalogo: CatalogoVenta }) {
         <button type="button" onClick={consultar} disabled={!codigo.trim() || !carrito.negocioId} className="rounded-lg border border-cyan px-4 py-3 text-sm font-bold text-cyan disabled:opacity-40">Consultar saldo gastable</button>
       </section>
     </fieldset>
-    {mensaje && <p role="alert" className="text-sm text-pink">{mensaje}</p>}
+    {mensaje && <p role="alert" className="text-sm text-accent">{mensaje}</p>}
     {asistente && <div className="rounded-xl border border-cyan/40 p-4"><p>{asistente.nombre}</p><p>Gastable: {asistente.gastable} puntos</p><p className="text-sm text-muted">Reservado: {asistente.reservado} puntos</p></div>}
     <section className="space-y-4 rounded-2xl border border-border bg-card p-6">
       <h2 className="text-lg font-bold">4. Confirmar cobro</h2>
@@ -60,7 +69,7 @@ export function VentaIntegrada({ catalogo }: { catalogo: CatalogoVenta }) {
         <Link href={`/ayudante/ventas/${resultado.venta.id}/comprobante`} className="block font-semibold text-cyan">Ver comprobante</Link>
         <button type="button" onClick={nueva} className="rounded-lg bg-pink px-4 py-3 font-bold">Nueva venta</button></div>
         : <>
-          {resultado && <p role="alert" className="text-sm text-pink">{resultado.mensaje}</p>}
+          {resultado && <p role="alert" className="text-sm text-accent">{resultado.mensaje}</p>}
           {intento && <p className="break-all text-xs text-muted">Solicitud: {intento.solicitudId}. Conserva esta página hasta conocer el resultado.</p>}
           <button type="button" onClick={cobrar} disabled={ocupado || !asistente || !resumen.ok || !carrito.lineas.length || resultado?.estado === 'rechazada'} className="rounded-lg bg-pink px-5 py-3 font-bold disabled:opacity-40">
             {ocupado ? 'Procesando…' : intento ? 'Reintentar la misma solicitud' : `Cobrar ${resumen.ok ? resumen.total : '—'} puntos`}

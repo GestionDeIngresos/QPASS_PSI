@@ -1,0 +1,12 @@
+.git
+.next
+.env*
+node_modules
+ARCHIVOS CONTEXTO IA
+/scripts
+/docs
+/supabase
+/pnpm-lock.yaml
+piano_scales.png
+*.log
+*.tsbuildinfo

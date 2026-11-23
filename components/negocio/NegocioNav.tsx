@@ -83,7 +83,7 @@ export function NegocioNav({ horizontal = false }: { horizontal?: boolean }) {
                 : 'border-transparent text-muted hover:bg-white/5 hover:text-white'
             }`}
           >
-            <span className={actual ? 'text-pink' : ''}>
+            <span className={actual ? 'text-accent' : ''}>
               <Icono tipo={item.icono} />
             </span>
             {item.etiqueta}

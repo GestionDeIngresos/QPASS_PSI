@@ -14,7 +14,7 @@ export default async function MisComprasPage() {
   const [entradas, compras, reportes] = await Promise.all([getMisEntradas(user.id), getMisComprasPagadas(user.id), obtenerReportesEntrada()]);
 
   return (
-    <main className="min-h-screen bg-[#05050A]">
+    <main className="min-h-screen bg-bg">
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <MisComprasView entradas={entradas} compras={compras} />
         <ReportesEntradasPanel datos={reportes} />

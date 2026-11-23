@@ -24,7 +24,7 @@ export function SeccionEventos({
 }) {
   return (
     <section id={id} className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-14 md:px-10">
-      <p className={`mb-2 text-[11px] font-bold uppercase tracking-widest ${colorEtiqueta}`}>{etiqueta}</p>
+      <p className={`mb-2 text-[12px] font-bold uppercase tracking-widest ${colorEtiqueta}`}>{etiqueta}</p>
       <h2 className="text-2xl font-extrabold text-white md:text-3xl">{titulo}</h2>
       <p className="mb-6 mt-2 text-sm text-muted">{subtitulo}</p>
 

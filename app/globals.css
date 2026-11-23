@@ -1,18 +1,75 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0E0B1E;
-  --color-card: #16112F;
-  --color-border: #2A2350;
-  --color-pink: #FF007A;
-  --color-pink-hover: #E6006E;
-  --color-muted: #9A95B3;
+  --font-sans: var(--font-poppins, ui-sans-serif), system-ui, sans-serif;
+  --color-bg: #0C091A;
+  --color-card: #19132F;
+  --color-border: #44385F;
+  --color-pink: #D20A68;
+  --color-pink-hover: #B90859;
+  --color-accent: #FF79B8;
+  --color-muted: #CEC8E2;
   --color-cyan: #00F0FF;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+}
+
+:root {
+  color-scheme: dark;
 }
 
 body {
   background-color: var(--color-bg);
   color: #ffffff;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.6;
+  isolation: isolate;
+}
+
+/* Una única capa animada, sin filtros ni cambios en la disposición de la página. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgb(222 29 121 / 20%), transparent 48%),
+    radial-gradient(ellipse at 85% 35%, rgb(119 72 230 / 22%), transparent 52%),
+    radial-gradient(ellipse at 45% 95%, rgb(0 180 210 / 9%), transparent 48%);
+  animation: qpass-ambiente 32s ease-in-out infinite alternate;
+}
+
+/* Los paneles comparten el fondo ambiental; tarjetas y menús siguen siendo opacos. */
+.min-h-screen.bg-bg {
+  background-color: transparent;
+}
+
+::selection {
+  color: white;
+  background: #9A185D;
+}
+
+:where(input, textarea)::placeholder {
+  color: #AAA2C0;
+  opacity: 1;
+}
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+@keyframes qpass-ambiente {
+  from { transform: translate3d(-1%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 1%, 0) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
 }
 
 input[type="date"] {

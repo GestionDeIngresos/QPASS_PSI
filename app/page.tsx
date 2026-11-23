@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import { rutaInicioRol } from '@/lib/auth/roles'
 import { obtenerSesionActual } from '@/lib/auth/sesion'
 import { Faq } from '@/components/landing/Faq'
 import { Hero } from '@/components/landing/Hero'
@@ -16,8 +18,9 @@ export const dynamic = 'force-dynamic'
 
 // "/" → Landing pública (HU 1). Se ve sin iniciar sesión.
 export default async function Home() {
-  const [sesion, destacados, pasados] = await Promise.all([
-    obtenerSesionActual(),
+  const actual = await obtenerSesionActual()
+  if (actual?.perfil?.activo && actual.perfil.rol !== 'cliente') redirect(rutaInicioRol(actual.perfil.rol))
+  const [destacados, pasados] = await Promise.all([
     listarCarrusel(),
     listarPasados(),
   ])
@@ -26,7 +29,7 @@ export default async function Home() {
     <>
       <LandingNav />
       <Hero destacado={destacados[0] ?? null} />
-      <QuienesSomos sesionIniciada={Boolean(sesion)} />
+      <QuienesSomos />
       <SeccionEventos
         id="eventos"
         etiqueta="Live lineup"

@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { solicitarDevolucion } from './actions'
+import { solicitarDevolucion, cancelarSolicitud } from './actions'
+import { enviarArchivoPrivado } from '@/lib/archivos/cliente'
+import { BotonConfirmar } from '@/components/admin/BotonConfirmar'
 
 export type EventoDevolucion = {
   eventoId: number
@@ -27,7 +29,7 @@ export type SolicitudDevolucion = {
 const BADGE_SOLICITUD: Record<SolicitudDevolucion['estado'], { texto: string; clase: string }> = {
   en_revision: { texto: 'En revisión', clase: 'border-yellow-400 text-yellow-400' },
   aprobada:    { texto: 'Aprobada',    clase: 'border-green-400 text-green-400' },
-  rechazada:   { texto: 'Rechazada',   clase: 'border-pink/70 text-pink' },
+  rechazada:   { texto: 'Rechazada',   clase: 'border-pink/70 text-accent' },
 }
 
 function estadoEvento(e: EventoDevolucion): { texto: string; clase: string } {
@@ -167,10 +169,25 @@ export function DevolucionesCliente({
   const [localError, setLocalError] = useState<string | null>(null)
   const [exito, setExito] = useState<string | null>(null)
   const [pendiente, startTransition] = useTransition()
+  const [errorCancelacion, setErrorCancelacion] = useState<string | null>(null)
+
+  function botonCancelar(solicitud: SolicitudDevolucion) {
+    if (solicitud.estado !== 'en_revision' || solicitud.cancelada || solicitud.liquidada) return null
+    return <form className="mt-3" action={async () => {
+      setErrorCancelacion(null)
+      try {
+        const r = await cancelarSolicitud(solicitud.id)
+        if (r.ok) setExito('Solicitud cancelada. Los puntos reservados vuelven a estar disponibles.')
+        else setErrorCancelacion(r.error ?? 'No se pudo cancelar la solicitud.')
+      } catch {
+        setErrorCancelacion('No se conoce el resultado. Reintenta esta misma solicitud o revisa su estado.')
+      }
+    }}><BotonConfirmar mensaje="¿Cancelar esta solicitud y liberar sus puntos reservados?" disabled={pendiente} className="rounded-lg border border-pink px-3 py-2 text-xs font-bold text-accent disabled:opacity-40">Cancelar solicitud</BotonConfirmar></form>
+  }
 
   const eventosPendientes = new Set(
     solicitudes
-      .filter((s) => s.estado === 'en_revision' || (s.estado === 'aprobada' && !s.liquidada))
+      .filter((s) => !s.cancelada && (s.estado === 'en_revision' || (s.estado === 'aprobada' && !s.liquidada)))
       .map((s) => s.eventoId)
   )
 
@@ -235,7 +252,10 @@ export function DevolucionesCliente({
     setLocalError(null)
     startTransition(async () => {
       let r
-      try { r = await solicitarDevolucion(fd) }
+      try {
+        const envio = await enviarArchivoPrivado(fd, selectedFile, { destino: 'devolucion', eventoId: Number(fd.get('eventoId')), solicitud: String(fd.get('solicitud')) })
+        r = await solicitarDevolucion(envio)
+      }
       catch { setLocalError('Resultado desconocido. Reintenta con la misma imagen o revisa Mis solicitudes.'); return }
       if (r?.ok) {
         sessionStorage.removeItem(intentoKey)
@@ -252,6 +272,7 @@ export function DevolucionesCliente({
 
   return (
     <>
+      {errorCancelacion && <p role="alert" className="mb-5 rounded-lg border border-pink/50 p-3 text-sm text-accent">{errorCancelacion}</p>}
       {exito && (
         <p role="status" className="mb-5 rounded-lg border border-green-500/50 bg-green-500/10 px-4 py-3 text-sm text-green-400">
           {exito}
@@ -270,10 +291,18 @@ export function DevolucionesCliente({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {eventos.map((ev) => {
             const badge = estadoEvento(ev)
-            const deshabilitado =
-              !ev.habilitado ||
-              Number(ev.disponible) <= 0 ||
-              eventosPendientes.has(ev.eventoId)
+            const motivoBloqueo = eventosPendientes.has(ev.eventoId)
+              ? 'Ya tienes una solicitud en proceso. Revísala abajo; puedes cancelarla mientras esté en revisión.'
+              : !ev.habilitado
+                ? !ev.fechaFin || new Date(ev.fechaFin).getTime() > Date.now()
+                  ? 'Podrás solicitar el reembolso cuando finalice el evento.'
+                  : ev.venceEn === null
+                    ? 'El plazo de devolución aún no está configurado.'
+                    : 'El plazo para solicitar el reembolso ya venció.'
+                : Number(ev.disponible) <= 0
+                  ? 'No tienes saldo disponible para devolver.'
+                  : null
+            const deshabilitado = motivoBloqueo !== null
             return (
               <div
                 key={ev.eventoId}
@@ -286,18 +315,24 @@ export function DevolucionesCliente({
                 </p>
                 <div className="mt-3 flex flex-1 flex-col justify-between gap-4">
                   <span
-                    className={`inline-block self-start rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${badge.clase}`}
+                    className={`inline-block self-start rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${badge.clase}`}
                   >
                     {badge.texto}
                   </span>
                   <button
                     type="button"
                     disabled={deshabilitado}
+                    aria-describedby={motivoBloqueo ? `motivo-devolucion-${ev.eventoId}` : undefined}
                     onClick={() => abrir(ev)}
                     className="rounded-lg bg-pink px-4 py-2 text-xs font-bold text-white shadow-[0_0_16px_rgba(255,0,122,0.3)] transition hover:bg-pink-hover disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Solicitar Reclamo
+                    Solicitar reembolso
                   </button>
+                  {motivoBloqueo && (
+                    <p id={`motivo-devolucion-${ev.eventoId}`} className="text-sm text-muted">
+                      {motivoBloqueo}
+                    </p>
+                  )}
                 </div>
               </div>
             )
@@ -313,13 +348,13 @@ export function DevolucionesCliente({
           {/* Escritorio: tabla */}
           <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card shadow-[0_0_40px_rgba(157,0,255,0.06)] md:block">
             <table className="w-full text-left text-sm">
-              <thead className="text-[10px] uppercase tracking-wide text-muted">
+              <thead className="text-[12px] uppercase tracking-wide text-muted">
                 <tr className="border-b border-border">
                   <th className="px-4 py-3 font-semibold">Evento</th>
                   <th className="px-4 py-3 font-semibold">Monto</th>
                   <th className="px-4 py-3 font-semibold">Estado</th>
                   <th className="px-4 py-3 font-semibold">Fecha</th>
-                  <th className="px-4 py-3 text-right font-semibold">QR</th>
+                  <th className="px-4 py-3 text-right font-semibold">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -333,7 +368,7 @@ export function DevolucionesCliente({
                       <td className="px-4 py-3 text-white">{s.monto} pts.</td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${badge.clase}`}
+                          className={`inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${badge.clase}`}
                         >
                           {badge.texto}
                         </span>
@@ -345,13 +380,14 @@ export function DevolucionesCliente({
                             href={s.urlFirmada}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-md bg-cyan/10 px-3 py-1.5 text-[11px] font-bold text-cyan transition hover:bg-cyan/20"
+                            className="rounded-md bg-cyan/10 px-3 py-1.5 text-[12px] font-bold text-cyan transition hover:bg-cyan/20"
                           >
                             Ver QR
                           </a>
                         ) : (
                           <span className="text-xs text-muted">—</span>
                         )}
+                        {botonCancelar(s)}
                       </td>
                     </tr>
                   )
@@ -369,7 +405,7 @@ export function DevolucionesCliente({
                   <div className="flex items-start justify-between gap-3">
                     <p className="truncate font-bold text-white">{s.evento}</p>
                     <span
-                      className={`shrink-0 inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${badge.clase}`}
+                      className={`shrink-0 inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${badge.clase}`}
                     >
                       {badge.texto}
                     </span>
@@ -382,12 +418,13 @@ export function DevolucionesCliente({
                         href={s.urlFirmada}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-md bg-cyan/10 px-3 py-1.5 text-[11px] font-bold text-cyan transition hover:bg-cyan/20"
+                        className="rounded-md bg-cyan/10 px-3 py-1.5 text-[12px] font-bold text-cyan transition hover:bg-cyan/20"
                       >
                         Ver QR
                       </a>
                     </div>
                   )}
+                  {botonCancelar(s)}
                 </li>
               )
             })}
@@ -437,7 +474,7 @@ export function DevolucionesCliente({
               />
 
               {localError && (
-                <p role="alert" className="text-sm text-pink">
+                <p role="alert" className="text-sm text-accent">
                   {localError}
                 </p>
               )}

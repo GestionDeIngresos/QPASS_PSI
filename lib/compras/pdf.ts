@@ -112,9 +112,10 @@ export async function generarComprobantePdf(c: CompraConEntradas) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const w = doc.internal.pageSize.getWidth();
 
-  cabecera(doc, "Comprobante de prueba");
+  const simulada = !c.metodo_pago || c.metodo_pago === 'simulado';
+  cabecera(doc, simulada ? 'Comprobante de prueba' : 'Comprobante de compra');
   doc.setFontSize(9);
-  doc.text("SIMULACION - Sin movimiento de dinero real", 14, 32);
+  doc.text(simulada ? 'SIMULACION - Sin movimiento de dinero real' : c.metodo_pago === 'gratuito' ? 'Entradas gratuitas - Sin cobro' : 'Pago por QR - Datos del comprobante validados; sin confirmacion bancaria', 14, 32);
 
   doc.setTextColor(20, 20, 30);
   doc.setFont("helvetica", "bold");
@@ -127,7 +128,7 @@ export async function generarComprobantePdf(c: CompraConEntradas) {
   doc.text(`Estado del pago: ${c.estado_pago}`, 14, 57);
 
   doc.setFontSize(9);
-  doc.text(doc.splitTextToSize("Precios unitarios históricos no disponibles. Totales registrados en la compra.", w - 28), 14, 65);
+  doc.text(doc.splitTextToSize(simulada ? 'Precios unitarios históricos no disponibles. Totales registrados en la compra.' : 'Precios y totales registrados al reservar la compra.', w - 28), 14, 65);
   let y = 82;
   doc.setTextColor(20, 20, 30);
   doc.setFont("helvetica", "bold");
@@ -140,7 +141,7 @@ export async function generarComprobantePdf(c: CompraConEntradas) {
   doc.setFont("helvetica", "normal");
   for (const e of c.entradas) {
     doc.text(doc.splitTextToSize(`${e.evento.titulo} — ${e.tipo_ticket.nombre}`, w - 60), 14, y);
-    doc.text("No disponible", w - 14, y, { align: "right" });
+    doc.text(e.tipo_ticket.precio === null ? 'No disponible' : formatMoney(e.tipo_ticket.precio), w - 14, y, { align: "right" });
     y += 8;
   }
 

@@ -18,7 +18,7 @@ type Props = {
   cerrarHref: string
 }
 
-const ETIQUETA = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted'
+const ETIQUETA = 'mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-muted'
 const CAMPO =
   'w-full rounded-lg border border-border bg-bg px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-muted/60 focus:border-pink [color-scheme:dark]'
 
@@ -29,7 +29,7 @@ function RolChip({ rol, activo, onClick }: { rol: Rol; activo?: boolean; onClick
       type="button"
       onClick={onClick}
       aria-pressed={activo}
-      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase transition ${info.estilo} ${
+      className={`rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase transition ${info.estilo} ${
         activo ? 'ring-2 ring-white/60' : 'opacity-80 hover:opacity-100'
       }`}
     >
@@ -106,7 +106,7 @@ export function UsuarioModal({ modo, inicial, nombreActual, eventos, accion, cer
             'Completa los datos para registrar un nuevo usuario'
           ) : (
             <>
-              Editando: <span className="font-semibold text-pink">{nombreActual}</span>
+              Editando: <span className="font-semibold text-accent">{nombreActual}</span>
             </>
           )}
         </p>
@@ -218,8 +218,8 @@ export function UsuarioModal({ modo, inicial, nombreActual, eventos, accion, cer
                     type="button"
                     onClick={() => setCategoria(c)}
                     aria-pressed={categoria === c}
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
-                      categoria === c ? 'border-pink text-pink' : 'border-transparent text-muted hover:text-white'
+                    className={`rounded-full border px-2.5 py-0.5 text-[12px] transition ${
+                      categoria === c ? 'border-pink text-accent' : 'border-transparent text-muted hover:text-white'
                     }`}
                   >
                     {c || 'Todas'}
@@ -254,7 +254,7 @@ export function UsuarioModal({ modo, inicial, nombreActual, eventos, accion, cer
         )}
 
         {error && (
-          <p role="alert" className="mt-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+          <p role="alert" className="mt-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
             {error}
           </p>
         )}

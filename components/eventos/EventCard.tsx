@@ -18,20 +18,20 @@ export function EventCard({ evento }: { evento: EventoResumen }) {
       />
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="mb-1 text-[11px] font-bold text-cyan">
+        <p className="mb-1 text-[12px] font-bold text-cyan">
           {formatearFecha(evento.fecha_evento, { conHora: true })}
         </p>
         <h3 className="text-lg font-bold text-white">{evento.titulo}</h3>
         <p className="mt-1 text-sm text-muted">{evento.ubicacion ?? 'Ubicación por confirmar'}</p>
 
         {evento.categoria && (
-          <span className="mt-3 w-fit rounded-full bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
+          <span className="mt-3 w-fit rounded-full bg-white/5 px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-muted">
             {evento.categoria.nombre}
           </span>
         )}
 
         <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between border-t border-border pt-3 text-xs font-bold text-pink">
+          <div className="flex items-center justify-between border-t border-border pt-3 text-xs font-bold text-accent">
           <span>Click → Detalles del evento</span>
           <svg
             aria-hidden="true"

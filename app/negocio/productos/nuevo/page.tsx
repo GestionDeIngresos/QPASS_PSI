@@ -53,7 +53,7 @@ export default async function NuevoProductoPage({
       <p className="mb-6 text-sm text-muted">{negocio.nombre}</p>
 
       {error && (
-        <p role="alert" className="mb-5 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-5 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {error}
         </p>
       )}
@@ -65,7 +65,7 @@ export default async function NuevoProductoPage({
 
           <div>
             <label htmlFor="nombre" className={LABEL}>
-              Nombre <span className="text-pink">*</span>
+              Nombre <span className="text-accent">*</span>
             </label>
             <input
               id="nombre"
@@ -93,7 +93,7 @@ export default async function NuevoProductoPage({
 
           <div>
             <label htmlFor="precio" className={LABEL}>
-              Precio (puntos) <span className="text-pink">*</span>
+              Precio (puntos) <span className="text-accent">*</span>
             </label>
             <input
               id="precio"

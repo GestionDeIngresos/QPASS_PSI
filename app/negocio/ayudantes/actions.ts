@@ -68,6 +68,15 @@ export async function registrarAyudante(formData: FormData) {
     redirect(`${BASE}?error=fallo`)
   }
 
+  // La primera asignación requiere una autorización privada ligada al dueño
+  // autenticado; conocer el UUID de otro ayudante no permite apropiarse de él.
+  const { error: errorAlta } = await servicio.from('ayudantes_altas_autorizadas')
+    .insert({ usuario_id: uid, dueno_id: sesion.user.id })
+  if (errorAlta) {
+    await servicio.auth.admin.deleteUser(uid)
+    redirect(`${BASE}?error=fallo`)
+  }
+
   // Vincular con la sesión del dueño (auth.uid() debe ser el dueño).
   const { error: errorVincular } = await sesion.supabase.rpc('vincular_ayudante', {
     p_usuario: uid,

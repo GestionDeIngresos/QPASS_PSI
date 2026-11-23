@@ -1,5 +1,5 @@
 'use client'
-export default function ErrorCaja({ reset }: { reset: () => void }) {
+export default function ErrorCaja({ retry }: { retry: () => void }) {
   return (
     <div role="alert" className="space-y-4 rounded-xl border border-pink p-6">
       <h2 className="text-xl font-bold">No se pudo cargar el módulo</h2>
@@ -9,7 +9,7 @@ export default function ErrorCaja({ reset }: { reset: () => void }) {
       </p>
       <button
         className="rounded-lg bg-pink px-4 py-2 font-bold"
-        onClick={reset}
+        onClick={retry}
       >
         Reintentar
       </button>

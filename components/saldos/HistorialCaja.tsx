@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Form from 'next/form'
 import {
   eventosCaja,
   exigirPersonal,
@@ -43,7 +44,7 @@ export async function HistorialCaja({
         Tus operaciones, conservadas con auditoría. Hora de Bolivia. Todos los
         importes son simulados.
       </p>
-      <form className="flex flex-wrap items-end gap-3">
+      <Form action={`/${rol}/historial`} className="flex flex-wrap items-end gap-3">
         <label>
           Evento
           <select
@@ -58,16 +59,50 @@ export async function HistorialCaja({
             ))}
           </select>
         </label>
-        <button className="rounded-lg border border-pink px-4 py-2 text-pink">
+        <button className="rounded-lg border border-pink px-4 py-2 text-accent">
           Consultar
         </button>
-      </form>
+      </Form>
       {!filas.length && (
         <p className="rounded-xl border border-border p-6">
           No hay operaciones registradas para esta consulta.
         </p>
       )}
-      <div className="grid gap-4 md:grid-cols-2">
+      {!!filas.length && <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card p-5 md:block">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">Operaciones registradas con importes simulados</caption>
+          <thead className="border-b border-border text-xs uppercase text-muted"><tr>
+            {['Referencia', 'Cliente', 'Fecha · Bolivia', rol === 'recargador' ? 'Importe (Bs)' : 'Puntos', rol === 'recargador' ? 'Puntos' : 'Importe (Bs)', rol === 'recargador' ? 'Gestión y auditoría' : 'Evidencias'].map(titulo => <th key={titulo} scope="col" className="px-3 py-3 font-semibold">{titulo}</th>)}
+          </tr></thead>
+          <tbody>
+            {recargas.map(r => <tr key={r.id} className="border-b border-border/60 last:border-0">
+              <td className="whitespace-nowrap px-3 py-4 font-bold">QR-{r.id}</td>
+              <td className="px-3 py-4">{r.nombre}</td>
+              <td className="px-3 py-4 text-xs text-muted">{fecha(r.fecha)}</td>
+              <td className="px-3 py-4">{r.monto}</td>
+              <td className="px-3 py-4 text-cyan">{r.puntos ?? 'Histórico sin verificar'}</td>
+              <td className="min-w-52 px-3 py-4">
+                {r.ajustes.map((a,i)=><p key={i} className="mb-2 text-xs text-cyan">Ajuste {a.delta} pts · {a.motivo} · {fecha(a.fecha)}</p>)}
+                <GestionRecarga id={r.id} cuentaId={user.id} ajustable={r.puntos !== null}/>
+              </td>
+            </tr>)}
+            {devoluciones.map(d => <tr key={d.id} className="border-b border-border/60 last:border-0">
+              <td className="whitespace-nowrap px-3 py-4 font-bold">QD-{d.id}<span className="mt-1 block text-xs font-normal text-muted">{d.virtual ? 'Virtual' : 'Presencial'}</span></td>
+              <td className="px-3 py-4">{d.nombre}</td>
+              <td className="px-3 py-4 text-xs text-muted">{fecha(d.fecha)}</td>
+              <td className="px-3 py-4 text-cyan">{d.puntos}</td>
+              <td className="px-3 py-4">{d.importe ?? 'Histórico sin verificar'}</td>
+              <td className="px-3 py-4">
+                {d.comprobanteFirmado && <a href={d.comprobanteFirmado} target="_blank" rel="noreferrer" className="block text-cyan underline">Ver comprobante</a>}
+                {d.fotoFirmada && <a href={d.fotoFirmada} target="_blank" rel="noreferrer" className="block text-cyan underline">Ver foto</a>}
+                {!d.virtual && (!d.comprobanteFirmado || !d.fotoFirmada) && <p className="text-xs text-muted">Alguna evidencia no está disponible.</p>}
+                {d.virtual && <span className="text-xs text-muted">Devolución simulada</span>}
+              </td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>}
+      <div className="grid gap-4 md:hidden">
         {recargas.map((r) => (
           <article
             className="rounded-xl border border-border bg-card p-5"

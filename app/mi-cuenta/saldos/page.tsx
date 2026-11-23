@@ -28,7 +28,7 @@ export default async function Page() {
           </article>
         ))}
       </div>
-      <Link className="text-pink underline" href="/mi-cuenta/devoluciones">
+      <Link className="text-accent underline" href="/mi-cuenta/devoluciones">
         Solicitar devolución virtual
       </Link>
     </div>

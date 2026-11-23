@@ -68,7 +68,7 @@ export function DetallesEventoModal({ id, titulo, fotoUrl, fechaTexto, lugarText
           </p>
 
           <div className="mt-5 border-t border-border pt-4">
-            <div className="mb-2 grid grid-cols-[1.4fr_1fr] text-[11px] font-semibold text-muted">
+            <div className="mb-2 grid grid-cols-[1.4fr_1fr] text-[12px] font-semibold text-muted">
               <span>Dato</span>
               <span>Monto</span>
             </div>
@@ -79,7 +79,7 @@ export function DetallesEventoModal({ id, titulo, fotoUrl, fechaTexto, lugarText
                   <dd>{valor}</dd>
                 </div>
               ))}
-              <div className="grid grid-cols-[1.4fr_1fr] text-pink">
+              <div className="grid grid-cols-[1.4fr_1fr] text-accent">
                 <dt className="font-bold">Ingresos totales actuales</dt>
                 <dd>{formatearPrecio(e.ingresoTotal)}</dd>
               </div>

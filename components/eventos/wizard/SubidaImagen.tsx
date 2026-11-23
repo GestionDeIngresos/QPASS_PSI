@@ -94,7 +94,7 @@ export function SubidaImagen({
           }}
         />
       </div>
-      {error && <p className="mt-2 text-sm text-pink">{error}</p>}
+      {error && <p className="mt-2 text-sm text-accent">{error}</p>}
     </div>
   )
 }

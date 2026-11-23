@@ -153,7 +153,7 @@ export function GestionRecarga({
   const campo = 'w-full rounded-lg border border-border bg-bg p-2 text-sm'
   return (
     <details className="mt-4 border-t border-border pt-3">
-      <summary className="cursor-pointer font-semibold text-pink">
+      <summary className="cursor-pointer font-semibold text-accent">
         Reportar o corregir recarga #{id}
       </summary>
       <div className="mt-3 space-y-3">
@@ -208,7 +208,7 @@ export function GestionRecarga({
         </p>
         {!intento ? (
           <button
-            className="rounded-lg border border-pink px-4 py-2 text-pink disabled:opacity-40"
+            className="rounded-lg border border-pink px-4 py-2 text-accent disabled:opacity-40"
             onClick={preparar}
             disabled={
               pendiente ||

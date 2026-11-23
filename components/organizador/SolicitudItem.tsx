@@ -16,7 +16,7 @@ const ESTADOS = {
   },
   rechazada: {
     texto: 'Denegada',
-    pill: 'border-pink bg-pink/10 text-pink',
+    pill: 'border-pink bg-pink/10 text-accent',
     nota: 'El administrador denegó esta solicitud.',
   },
 } as const

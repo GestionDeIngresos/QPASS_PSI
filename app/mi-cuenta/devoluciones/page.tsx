@@ -40,6 +40,10 @@ export default async function DevolucionesPage({
     sesion.supabase.rpc('devc_mis_solicitudes_devolucion'),
   ])
 
+  if (eventosResult.error || solicitudesResult.error) {
+    throw new Error('No se pudieron cargar tus devoluciones. Intenta de nuevo.')
+  }
+
   let eventos = (eventosResult.data ?? []) as EventoDevolucion[]
   const solicitudesRaw = (solicitudesResult.data ?? []) as SolicitudRaw[]
 
@@ -70,17 +74,12 @@ export default async function DevolucionesPage({
   })
 
   return (
-    <div className="min-h-screen bg-[#05050A] px-4 py-10 sm:px-6 sm:py-14">
+    <div className="min-h-screen bg-bg px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto w-full max-w-6xl">
         <h1 className="text-3xl font-extrabold text-white">Mis Devoluciones</h1>
         <p className="mt-2 text-sm text-muted">
           Consulta tus puntos por evento y solicita la devolución de tu saldo restante.
         </p>
-
-        {/* Aviso de modo de prueba */}
-        <div className="mt-5 rounded-lg border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm font-medium text-yellow-300">
-          Modo de prueba: no se realizan transferencias de dinero reales.
-        </div>
 
         {/* Filtros con next/form */}
         <div className="mt-6 rounded-2xl border border-border bg-card p-4">

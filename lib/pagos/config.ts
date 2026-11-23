@@ -1,0 +1,9 @@
+export const CUENTA_QR = {
+  titular: 'Alan Gael Herbas Robles',
+  banco: 'BCP',
+  cuenta: '201-52364078-3-89',
+  vence: '2026-11-25T00:00:00-04:00',
+} as const
+
+export const MAX_COMPROBANTE = 5 * 1024 * 1024
+export function qrVigente() { return Date.now() < Date.parse(CUENTA_QR.vence) }

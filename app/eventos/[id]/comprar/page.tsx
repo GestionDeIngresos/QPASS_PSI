@@ -12,6 +12,9 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
+export const runtime = 'nodejs'
+export const maxDuration = 300
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const evento = await obtenerEvento(id) // cache(): no repite la consulta de la página

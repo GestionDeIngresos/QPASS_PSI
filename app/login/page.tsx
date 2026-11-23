@@ -1,15 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { AuthCard } from '@/components/AuthCard'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { destinoTrasLogin } from '@/lib/auth/roles'
 
 export default function LoginPage() {
-  const router = useRouter()
   const supabase = createClient()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -23,7 +22,7 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) {
         if (error.code === 'invalid_credentials') {
           setError('Correo o contraseña incorrectos.')
@@ -39,8 +38,15 @@ export default function LoginPage() {
         return
       }
       const next = new URLSearchParams(window.location.search).get('next')
-      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : '/eventos')
-      router.refresh()
+      const { data: perfil, error: perfilError } = await supabase.from('usuarios').select('rol, activo').eq('id', data.user.id).maybeSingle()
+      if (perfilError || perfil?.activo !== true) {
+        await supabase.auth.signOut()
+        setError('Tu cuenta no está habilitada para ingresar. Contacta al administrador.')
+        return
+      }
+      // La sesión cambió en el navegador: descartar los layouts y prefetch
+      // anteriores para que el servidor lea las cookies actuales.
+      window.location.replace(destinoTrasLogin(perfil.rol, next))
     } catch {
       setError('No pudimos conectar con el servicio de acceso. Inténtalo de nuevo.')
     } finally {
@@ -63,7 +69,7 @@ export default function LoginPage() {
         <div className="mb-2">
           <label className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted">
             Contraseña
-            <button type="button" onClick={() => setShowPassword((s) => !s)} className="normal-case text-pink">
+            <button type="button" onClick={() => setShowPassword((s) => !s)} className="normal-case text-accent">
               {showPassword ? 'Ocultar' : 'Mostrar'}
             </button>
           </label>
@@ -78,7 +84,7 @@ export default function LoginPage() {
         </div>
 
         <div className="mb-6 text-right">
-          <Link href="/forgot-password" className="text-sm text-pink hover:underline">
+          <Link href="/forgot-password" className="text-sm text-accent hover:underline">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
@@ -98,7 +104,7 @@ export default function LoginPage() {
 
       <p className="text-center text-sm text-white">
         ¿No tienes cuenta?{' '}
-        <Link href="/register" className="font-semibold text-pink hover:underline">
+        <Link href="/register" className="font-semibold text-accent hover:underline">
           Crear una cuenta
         </Link>
       </p>

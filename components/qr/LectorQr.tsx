@@ -29,5 +29,5 @@ export function LectorQr({ onCodigo, disabled = false }: { onCodigo: (codigo: st
     })()
     return () => { activo = false; control?.stop() }
   }, [abierto, disabled])
-  return <div className="space-y-2"><button type="button" disabled={disabled} onClick={() => { setError(''); setAbierto(v => !v) }} className="rounded-lg border border-cyan px-4 py-2 text-sm font-bold text-cyan disabled:opacity-50">{abierto ? 'Cerrar cámara' : 'Escanear con cámara'}</button>{abierto && <video ref={video} muted playsInline className="max-h-64 w-full rounded-xl bg-black"/>}{error && <p role="alert" className="text-sm text-pink">{error}</p>}</div>
+  return <div className="space-y-2"><button type="button" disabled={disabled} onClick={() => { setError(''); setAbierto(v => !v) }} className="rounded-lg border border-cyan px-4 py-2 text-sm font-bold text-cyan disabled:opacity-50">{abierto ? 'Cerrar cámara' : 'Escanear con cámara'}</button>{abierto && <video ref={video} muted playsInline className="max-h-64 w-full rounded-xl bg-black"/>}{error && <p role="alert" className="text-sm text-accent">{error}</p>}</div>
 }

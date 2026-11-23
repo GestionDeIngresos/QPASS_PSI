@@ -20,7 +20,7 @@ export default async function OrganizadorLayout({ children }: { children: React.
   const perfil = await obtenerPerfil(supabase, user)
 
   return (
-    <div className="flex min-h-screen bg-[#05050A]">
+    <div className="flex min-h-screen bg-bg">
       <aside className="hidden w-64 shrink-0 border-r border-border bg-bg lg:block">
         <Logo className="px-6 py-6" />
         <OrganizadorNav />
@@ -32,7 +32,7 @@ export default async function OrganizadorLayout({ children }: { children: React.
           <div className="flex flex-wrap items-center gap-4">
             <div className="text-right leading-tight">
               <p className="text-sm font-semibold text-white">{perfil.nombre}</p>
-              <p className="text-xs font-semibold text-pink">Rol: {etiquetaRol(perfil.rol)}</p>
+              <p className="text-xs font-semibold text-accent">Rol: {etiquetaRol(perfil.rol)}</p>
             </div>
             <AccionesCuenta perfil={{ ...perfil, correo: user.email ?? '' }} />
           </div>

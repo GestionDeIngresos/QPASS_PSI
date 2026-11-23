@@ -125,7 +125,7 @@ export function PasoTickets({ datos, cambiar }: PropsPaso) {
                 type="button"
                 disabled={datos.tickets.length === 1}
                 onClick={() => cambiar({ tickets: datos.tickets.filter((_, j) => j !== i) })}
-                className="rounded-lg border border-pink px-4 py-1.5 text-xs font-bold text-pink transition hover:bg-pink hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-pink px-4 py-1.5 text-xs font-bold text-accent transition hover:bg-pink hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Eliminar
               </button>

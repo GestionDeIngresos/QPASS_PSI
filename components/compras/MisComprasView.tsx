@@ -32,7 +32,7 @@ export function MisComprasView({ entradas, compras = [] }: { entradas: EntradaCo
       aria-selected={tab === id}
       onClick={() => setTab(id)}
       className={`rounded-md px-4 py-2 text-xs font-bold transition ${
-        tab === id ? "bg-[#FF007A]/15 text-[#FF007A] ring-1 ring-[#FF007A]/50" : "text-[#A29DB8] hover:text-white"
+        tab === id ? "bg-pink/15 text-accent ring-1 ring-[#FF007A]/50" : "text-muted hover:text-white"
       }`}
     >
       {label} ({n})
@@ -44,9 +44,9 @@ export function MisComprasView({ entradas, compras = [] }: { entradas: EntradaCo
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold text-white">Mis Compras</h1>
-          <p className="mt-1 text-sm text-[#A29DB8]">Consulta tus entradas y las compras que pagaste, incluidas las realizadas para otras personas.</p>
+          <p className="mt-1 text-sm text-muted">Consulta tus entradas y las compras que pagaste, incluidas las realizadas para otras personas.</p>
         </div>
-        <div role="tablist" className="inline-flex self-start rounded-lg border border-[#231B45] bg-[#16112E] p-1 sm:self-auto">
+        <div role="tablist" className="inline-flex self-start rounded-lg border border-border bg-card p-1 sm:self-auto">
           {tabBtn("proximos", "Próximos", proximos.length)}
           {tabBtn("historial", "Historial", historial.length)}
         </div>
@@ -54,7 +54,7 @@ export function MisComprasView({ entradas, compras = [] }: { entradas: EntradaCo
 
       <h2 className="mt-8 text-xl font-bold text-white">Entradas que te pertenecen</h2>
       {lista.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-[#231B45] p-10 text-center text-sm text-[#A29DB8]">
+        <div className="mt-10 rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted">
           {tab === "proximos" ? "No tienes entradas para próximos eventos." : "Aún no tienes compras en el historial."}
         </div>
       ) : (
@@ -72,7 +72,7 @@ export function MisComprasView({ entradas, compras = [] }: { entradas: EntradaCo
         {compras.length === 0 ? <p className="text-sm text-muted">No tienes compras registradas.</p> : <ul className="space-y-3">
           {compras.map(c => <li key={c.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
             <div><p className="font-bold">Compra {numeroCompra(c.id)}</p><p className="text-xs text-muted">{formatFechaCompra(c.creado_en)} · {c.estado_pago}</p><p className="mt-1 font-semibold text-cyan">{formatMoney(c.total)}</p></div>
-            <Link href={`/compra/confirmacion/${encodeURIComponent(c.id)}`} className="text-sm font-bold text-pink hover:underline">Ver detalle y comprobante</Link>
+            <Link href={`/compra/confirmacion/${encodeURIComponent(c.id)}`} className="text-sm font-bold text-accent hover:underline">Ver detalle y comprobante</Link>
           </li>)}
         </ul>}
       </section>

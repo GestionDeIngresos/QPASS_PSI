@@ -19,7 +19,7 @@ export default async function NegocioLayout({ children }: { children: React.Reac
   const nombre = perfil?.nombre ?? user.email ?? 'Usuario'
 
   return (
-    <div className="flex min-h-screen bg-[#05050A]">
+    <div className="flex min-h-screen bg-bg">
       <aside className="hidden w-64 shrink-0 border-r border-border bg-bg lg:block">
         <Logo className="px-6 py-6" />
         <NegocioNav />
@@ -31,7 +31,7 @@ export default async function NegocioLayout({ children }: { children: React.Reac
           <div className="flex flex-wrap items-center gap-4">
             <div className="text-right leading-tight">
               <p className="text-sm font-semibold text-white">{nombre}</p>
-              <p className="text-xs font-semibold text-pink">Rol: Dueño de Negocio</p>
+              <p className="text-xs font-semibold text-accent">Rol: Dueño de Negocio</p>
             </div>
             <AccionesCuenta perfil={{ nombre, correo: user.email ?? '', rol: 'negocio' }} />
           </div>

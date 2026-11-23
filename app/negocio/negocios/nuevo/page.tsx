@@ -35,7 +35,7 @@ export default async function NuevoNegocioPage({
       <h1 className="mb-6 text-3xl font-extrabold text-white">Crear Nuevo Negocio</h1>
 
       {error && (
-        <p role="alert" className="mb-5 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-5 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {error}
         </p>
       )}
@@ -44,7 +44,7 @@ export default async function NuevoNegocioPage({
         <form action={crearNegocio} className="flex flex-col gap-5">
           <div>
             <label htmlFor="nombre" className={LABEL}>
-              Nombre <span className="text-pink">*</span>
+              Nombre <span className="text-accent">*</span>
             </label>
             <input
               id="nombre"

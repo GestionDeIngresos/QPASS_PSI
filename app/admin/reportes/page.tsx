@@ -25,13 +25,13 @@ export default async function ReportesPage({ searchParams }: {
         <select key={`estado:${filtros.estado}`} className={campo} name="estado" defaultValue={filtros.estado} aria-label="Estado"><option value="">Todos los estados</option><option value="pendiente">Pendiente</option><option value="solucionado">Solucionado</option></select>
         <button className="rounded-lg bg-pink px-5 py-2 text-sm font-bold hover:bg-pink-hover">Filtrar</button>
       </Form>
-      {params.error && <p role="alert" className="text-pink">No se pudo resolver el reporte. Intenta de nuevo.</p>}
+      {params.error && <p role="alert" className="text-accent">No se pudo resolver el reporte. Intenta de nuevo.</p>}
       {params.ok && <p role="status" className="text-cyan">Reporte marcado como solucionado.</p>}
       {reportes.length === 0 && <p className="rounded-2xl border border-border bg-card p-8 text-center text-muted">No hay reportes que coincidan con los filtros.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {reportes.map(r => (
           <article key={`${r.tipo}-${r.id}`} className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-bold uppercase text-cyan">{r.tipo} · #{r.id}</span><span className={r.estado === 'pendiente' ? 'text-pink' : 'text-cyan'}>{r.estado === 'pendiente' ? 'Pendiente' : 'Solucionado'}</span></div>
+            <div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-bold uppercase text-cyan">{r.tipo} · #{r.id}</span><span className={r.estado === 'pendiente' ? 'text-accent' : 'text-cyan'}>{r.estado === 'pendiente' ? 'Pendiente' : 'Solucionado'}</span></div>
             <h2 className="mt-3 font-bold">{r.evento}</h2>
             <p className="mt-2 whitespace-pre-wrap break-words text-sm">{r.descripcion}</p>
             <p className="mt-4 break-words text-xs text-muted">{r.usuario} · {r.correo}</p>

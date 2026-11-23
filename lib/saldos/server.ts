@@ -62,24 +62,19 @@ export async function leerDevoluciones(
     p_antes: antes ?? null
   })
   if (error) throw new Error('No se pudo cargar el historial de devoluciones.')
-  return Promise.all(
-    ((data ?? []) as DevolucionVista[]).map(async (fila) => {
-      const firmar = async (ruta?: string | null) => {
-        if (!ruta) return undefined
-        const { data } = await supabase.storage
-          .from('devb-evidencias')
-          .createSignedUrl(ruta, 300)
-        return data?.signedUrl
-      }
-      return {
-        ...fila,
-        comprobante: undefined,
-        foto: undefined,
-        comprobanteFirmado: await firmar(fila.comprobante),
-        fotoFirmada: await firmar(fila.foto)
-      }
-    })
-  )
+  const filas = (data ?? []) as DevolucionVista[]
+  const rutas = [...new Set(filas.flatMap((fila) => [fila.comprobante, fila.foto]).filter((ruta): ruta is string => Boolean(ruta)))]
+  const firmadas = rutas.length
+    ? await supabase.storage.from('devb-evidencias').createSignedUrls(rutas, 300)
+    : null
+  const urls = new Map(firmadas?.data?.map((archivo) => [archivo.path, archivo.signedUrl]) ?? [])
+  return filas.map((fila) => ({
+    ...fila,
+    comprobante: undefined,
+    foto: undefined,
+    comprobanteFirmado: fila.comprobante ? urls.get(fila.comprobante) ?? undefined : undefined,
+    fotoFirmada: fila.foto ? urls.get(fila.foto) ?? undefined : undefined
+  }))
 }
 export async function leerMisSaldos(): Promise<SaldoPropio[]> {
   const { supabase } = await exigirCuenta()

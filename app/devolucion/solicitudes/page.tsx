@@ -21,16 +21,18 @@ type SolicitudRaw = {
 export default async function SolicitudesPage() {
   const { supabase } = await exigirEncargadoDevolucion()
 
-  const { data: eventosData } = await supabase.rpc('devc_eventos_encargado')
+  const { data: eventosData, error: eventosError } = await supabase.rpc('devc_eventos_encargado')
+  if (eventosError) throw new Error('No se pudieron consultar tus eventos asignados. Intenta de nuevo.')
   const eventos = (eventosData ?? []) as { id: number; titulo: string }[]
 
   // Obtener solicitudes en_revision de cada evento en paralelo
   const porEvento = await Promise.all(
     eventos.map(async (ev) => {
-      const { data } = await supabase.rpc('listar_solicitudes_devolucion', {
+      const { data, error } = await supabase.rpc('listar_solicitudes_devolucion', {
         p_evento: ev.id,
         p_estado: 'en_revision',
       })
+      if (error) throw new Error('No se pudieron cargar las solicitudes de devolución. Intenta de nuevo.')
       const lista = (data ?? []) as SolicitudRaw[]
       return lista.map((s) => ({
         ...s,
@@ -59,17 +61,12 @@ export default async function SolicitudesPage() {
   })
 
   return (
-    <div className="min-h-screen bg-[#05050A] px-4 py-10 sm:px-6 sm:py-14">
+    <div className="min-h-screen bg-bg px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto w-full max-w-6xl">
         <h1 className="text-3xl font-extrabold text-white">Solicitudes Virtuales</h1>
         <p className="mt-2 text-sm text-muted">
           Gestiona las solicitudes de devolución de puntos de eventos finalizados.
         </p>
-
-        {/* Aviso de modo de prueba */}
-        <div className="mt-5 rounded-lg border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm font-medium text-yellow-300">
-          Modo de prueba: no se realizan transferencias de dinero reales.
-        </div>
 
         <div className="mt-6">
           <SolicitudesCliente

@@ -10,8 +10,8 @@ type AyudanteInfo = { activo: boolean }
 function EstadoBadge({ activo }: { activo: boolean }) {
   return (
     <span
-      className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-        activo ? 'border-green-400 text-green-400' : 'border-pink/70 text-pink'
+      className={`inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${
+        activo ? 'border-green-400 text-green-400' : 'border-pink/70 text-accent'
       }`}
     >
       {activo ? 'Activo' : 'Inactivo'}
@@ -24,16 +24,17 @@ export default async function NegocioDashboardPage() {
   const { supabase, user } = await exigirNegocio()
 
   // Negocios del dueño (necesarios para las demás consultas)
-  const { data: negociosData } = await supabase
+  const { data: negociosData, error: negociosError } = await supabase
     .from('negocios')
     .select('id, nombre, estado')
     .eq('dueno_id', user.id)
     .order('nombre')
+  if (negociosError) throw new Error('No se pudieron cargar tus negocios. Intenta de nuevo.')
   const negocios = (negociosData ?? []) as Negocio[]
   const negocioIds = negocios.map((n) => n.id)
 
   // Productos y ayudantes en paralelo
-  const [productosResult, ayudantesResult] = await Promise.all([
+  const [productosResult, ayudantesResult, ventasResult] = await Promise.all([
     negocioIds.length > 0
       ? supabase
           .from('productos')
@@ -41,7 +42,13 @@ export default async function NegocioDashboardPage() {
           .in('negocio_id', negocioIds)
       : Promise.resolve({ count: 0, error: null }),
     supabase.rpc('listar_ayudantes_dueno'),
+    supabase.rpc('resumen_ventas_dueno'),
   ])
+  if (productosResult.error || ayudantesResult.error) {
+    throw new Error('No se pudo cargar el resumen de tus negocios. Intenta de nuevo.')
+  }
+  // Una instalación sin la nueva lectura muestra el problema, nunca un cero ficticio.
+  const ventas = ventasResult.error ? null : ventasResult.data as { cantidadMes: number; puntosMes: string } | null
 
   const totalNegocios = negocios.length
   const negociosActivos = negocios.filter((n) => n.estado).length
@@ -57,7 +64,7 @@ export default async function NegocioDashboardPage() {
       subtitulo: `${negociosActivos} ${negociosActivos === 1 ? 'activo' : 'activos'}`,
       borde: 'border-[#9D00FF]/50',
       sombra: 'shadow-[0_0_30px_rgba(157,0,255,0.15)]',
-      acento: 'text-[#9D00FF]',
+      acento: 'text-[#C9A0FF]',
     },
     {
       titulo: 'Total Productos',
@@ -73,13 +80,12 @@ export default async function NegocioDashboardPage() {
       subtitulo: null,
       borde: 'border-pink/50',
       sombra: 'shadow-[0_0_30px_rgba(255,0,122,0.15)]',
-      acento: 'text-pink',
+      acento: 'text-accent',
     },
     {
-      // Pendiente: conectar con la consulta de ventas por negocio de Dev D
       titulo: 'Ventas del Mes',
-      valor: '—',
-      subtitulo: 'Pendiente de integración de ventas',
+      valor: ventas ? Number(ventas.puntosMes).toLocaleString('es-BO', { maximumFractionDigits: 2 }) : '—',
+      subtitulo: ventas ? `${ventas.cantidadMes} ventas · puntos cobrados` : 'No se pudieron consultar las ventas. Intenta de nuevo.',
       borde: 'border-yellow-400/50',
       sombra: 'shadow-[0_0_30px_rgba(250,204,21,0.12)]',
       acento: 'text-yellow-400',

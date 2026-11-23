@@ -11,6 +11,8 @@ import { MAX_LINEAS, TASA_CARGO_SERVICIO, calcularResumen, maximoPorLinea } from
 import { formatearPrecio } from '@/lib/eventos/format'
 import { obtenerIntentoCompra, completarIntentoCompra } from '@/lib/compras/intento'
 import type { EventoDetalle } from '@/lib/eventos/types'
+import type { PagoEntrada } from '@/lib/pagos/types'
+import { PagoReserva } from './PagoReserva'
 
 type Linea = { clave: number; tipoTicketId: string; cantidad: number }
 
@@ -40,7 +42,7 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [errorCorreo, setErrorCorreo] = useState<string | null>(null)
   const [pendiente, startTransition] = useTransition()
-  const [resultadoPrueba, setResultadoPrueba] = useState<'aprobado' | 'rechazado' | 'vencido'>('aprobado')
+  const [reserva, setReserva] = useState<{ pago: PagoEntrada; clave: string } | null>(null)
   const enviando = useRef(false)
 
   const ticketDe = (id: string) => tickets.find((t) => t.id === id)
@@ -94,7 +96,6 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
           eventoId: evento.id,
           lineas: lineas.map(({ tipoTicketId, cantidad }) => ({ tipoTicketId, cantidad })).sort((a, b) => a.tipoTicketId.localeCompare(b.tipoTicketId)),
           correoDestino: paraOtros ? correo.trim().toLowerCase() : null,
-          resultadoPrueba,
         }
         const firma = JSON.stringify(seleccion)
         let intento: { id: string; clave: string }
@@ -104,8 +105,10 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
         }
         const r = await comprarEntradas({ ...seleccion, solicitudId: intento.id })
         if (r.ok) {
-          completarIntentoCompra(intento.clave)
-          router.push(`/compra/confirmacion/${encodeURIComponent(r.compraId)}`)
+          if (r.pago.estado === 'confirmado' && r.pago.compraId) {
+            completarIntentoCompra(intento.clave)
+            router.push(`/compra/confirmacion/${encodeURIComponent(r.pago.compraId)}`)
+          } else setReserva({ pago: r.pago, clave: intento.clave })
         }
         else if (r.campo === 'correo') setErrorCorreo(r.error)
         else setErrorGeneral(r.error)
@@ -125,7 +128,9 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
     : paraOtros
       ? 'Selecciona el tipo de entrada y la cantidad. El QR Digital se asignará al perfil de la persona destinataria.'
       : 'Selecciona el tipo de entrada y la cantidad. El QR Digital se asignará automáticamente a tu perfil después de la compra.'
-  const textoBoton = esFisico ? 'Comprar y reservar manilla' : 'Comprar'
+  const textoBoton = 'Continuar al pago'
+
+  if (reserva) return <PagoReserva pago={reserva.pago} claveIntento={reserva.clave} onCambiar={() => setReserva(null)} />
 
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-10 md:px-10 md:py-14">
@@ -139,15 +144,6 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
       <h1 className="mb-8 text-3xl font-extrabold text-white md:text-4xl">
         {titulo}
       </h1>
-      <div className="mb-6 rounded-xl border border-cyan/40 bg-cyan/10 p-4 text-sm text-cyan">
-        <p className="font-bold">Modo de prueba · Sin dinero real</p>
-        <p className="mt-1">No necesitas banco ni pagar Bs 1. Una aprobación genera entradas de prueba y usa cupo de los eventos de prueba.</p>
-        <label className="mt-3 block">Resultado a probar
-          <select className={`${claseSelect} ml-3`} value={resultadoPrueba} disabled={pendiente} onChange={e => setResultadoPrueba(e.target.value as typeof resultadoPrueba)}>
-            <option value="aprobado">Pago aprobado</option><option value="rechazado">Pago rechazado</option><option value="vencido">Pago vencido</option>
-          </select>
-        </label>
-      </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start lg:gap-10">
         <ResumenEvento evento={evento} />
@@ -241,7 +237,7 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
                             aria-label="Agregar una entrada"
                             disabled={linea.cantidad >= max}
                             onClick={() => cambiarCantidad(linea.clave, 1)}
-                            className={`${claseBotonCantidad} text-pink`}
+                            className={`${claseBotonCantidad} text-accent`}
                           >
                             +
                           </button>
@@ -274,7 +270,7 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
                 <button
                   type="button"
                   onClick={agregarLinea}
-                  className="mt-4 text-sm font-semibold text-pink transition hover:underline"
+                  className="mt-4 text-sm font-semibold text-accent transition hover:underline"
                 >
                   + Agregar otro tipo de entrada
                 </button>
@@ -319,8 +315,8 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
                   <dd className="text-white">{formatearPrecio(resumen.cargos)}</dd>
                 </div>
                 <div className="flex items-end justify-between gap-4 border-t border-border pt-4">
-                  <dt className="font-bold text-pink">Total</dt>
-                  <dd className="text-3xl font-extrabold text-pink">{formatearPrecio(resumen.total)}</dd>
+                  <dt className="font-bold text-accent">Total</dt>
+                  <dd className="text-3xl font-extrabold text-accent">{formatearPrecio(resumen.total)}</dd>
                 </div>
               </dl>
 
@@ -331,10 +327,10 @@ export function CompraEntradas({ evento, compradorId, paraOtrosInicial }: Props)
               )}
 
               <Button type="submit" disabled={pendiente || disponibles.length === 0} className="mt-6">
-                {pendiente ? 'Procesando pago...' : textoBoton}
+                {pendiente ? 'Reservando entradas...' : textoBoton}
               </Button>
               <p className="mt-3 text-center text-xs text-muted">
-                Pago simulado: por ahora no se realiza ningún cobro real.
+                El siguiente paso mostrará el QR bancario y el importe exacto de tu compra.
               </p>
           </form>
         </section>

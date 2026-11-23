@@ -6,30 +6,7 @@ import { CerrarSesionButton } from '@/components/CerrarSesionButton'
 
 export type PerfilMenu = { nombre: string; correo: string; rol: string }
 
-// ─── ZONA EDITABLE: enlaces según el rol (HU 5) ──────────────────
-// /admin es de Dev A; /organizador/* es de Dev B.
-const ENLACES_POR_ROL: Record<string, { href: string; etiqueta: string }[]> = {
-  admin: [{ href: '/admin', etiqueta: 'Panel de administración' }, { href: '/recargador', etiqueta: 'Recargas' }, { href: '/devolucion', etiqueta: 'Devoluciones' }],
-  recargador: [{ href: '/recargador', etiqueta: 'Panel de recargador' }],
-  supervisor: [{ href: '/supervisor', etiqueta: 'Control de acceso' }],
-  ayudante: [{ href: '/ayudante', etiqueta: 'Panel de ayudante' }],
-  organizador: [
-    { href: '/organizador/solicitudes', etiqueta: 'Mis solicitudes de evento' },
-    { href: '/organizador/eventos', etiqueta: 'Mis eventos' },
-  ],
-  negocio: [{ href: '/negocio', etiqueta: 'Panel de negocio' }],
-  devolucion: [{ href: '/devolucion', etiqueta: 'Devolución presencial' }, { href: '/devolucion/solicitudes', etiqueta: 'Solicitudes virtuales' }],
-}
-const ENLACES_COMUNES = [
-  { href: '/', etiqueta: 'Inicio' },
-  { href: '/eventos', etiqueta: 'Explorar eventos' },
-  { href: '/mis-compras', etiqueta: 'Mis compras' },
-  { href: '/mi-cuenta/saldos', etiqueta: 'Mis saldos' },
-  { href: '/mi-cuenta/ticket-extraviado', etiqueta: 'Ticket extraviado' },
-  { href: '/mi-cuenta/devoluciones', etiqueta: 'Mis devoluciones' },
-  { href: '/mi-cuenta/perfil', etiqueta: 'Editar perfil' },
-]
-// ─────────────────────────────────────────────────────────────────
+const ENLACES_CUENTA = [{ href: '/mi-cuenta/perfil', etiqueta: 'Editar perfil' }]
 
 const iniciales = (nombre: string) =>
   nombre
@@ -44,7 +21,7 @@ export function Avatar({ nombre, grande = false }: { nombre: string; grande?: bo
     <span
       aria-hidden
       className={`flex shrink-0 items-center justify-center rounded-full bg-white font-bold text-bg ${
-        grande ? 'h-16 w-16 text-xl' : 'h-6 w-6 text-[10px]'
+        grande ? 'h-16 w-16 text-xl' : 'h-6 w-6 text-[12px]'
       }`}
     >
       {iniciales(nombre)}
@@ -52,7 +29,7 @@ export function Avatar({ nombre, grande = false }: { nombre: string; grande?: bo
   )
 }
 
-// Menú "Mi Cuenta" del Header (HU 5): perfil, enlaces por rol, editar perfil y cerrar sesión
+// Menú común a todos los roles.
 export function MenuCuenta({ perfil }: { perfil: PerfilMenu }) {
   const [abierto, setAbierto] = useState(false)
   const caja = useRef<HTMLDivElement>(null)
@@ -71,7 +48,7 @@ export function MenuCuenta({ perfil }: { perfil: PerfilMenu }) {
     }
   }, [abierto])
 
-  const enlaces = [...(ENLACES_POR_ROL[perfil.rol] ?? []), ...ENLACES_COMUNES]
+  const enlaces = ENLACES_CUENTA
   const cerrar = () => setAbierto(false)
 
   return (
@@ -81,7 +58,7 @@ export function MenuCuenta({ perfil }: { perfil: PerfilMenu }) {
         onClick={() => setAbierto((a) => !a)}
         aria-expanded={abierto}
         className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
-          abierto ? 'border-[#9D00FF] text-pink' : 'border-transparent bg-white/5 text-white hover:text-pink'
+          abierto ? 'border-[#9D00FF] text-accent' : 'border-transparent bg-white/5 text-white hover:text-accent'
         }`}
       >
         <Avatar nombre={perfil.nombre} />
@@ -115,7 +92,7 @@ export function MenuCuenta({ perfil }: { perfil: PerfilMenu }) {
             ))}
           </nav>
 
-          <CerrarSesionButton className="mt-4 text-xs font-semibold text-pink hover:underline disabled:opacity-50" />
+          <CerrarSesionButton className="mt-4 text-xs font-semibold text-accent hover:underline disabled:opacity-50" />
         </div>
       )}
     </div>

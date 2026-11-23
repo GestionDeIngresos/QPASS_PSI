@@ -27,7 +27,7 @@ function accion(opciones = {}) {
     if (opciones.red) throw new Error('Sin red')
     return { data: opciones.data === undefined ? 8 : opciones.data, error: opciones.error ? { message: opciones.error } : null }
   } }
-  const sesion = opciones.sinSesion ? null : { user: { id: 'A' }, perfil: { activo: !opciones.inactivo }, supabase }
+  const sesion = opciones.sinSesion ? null : { user: { id: 'A' }, perfil: { activo: !opciones.inactivo, rol: opciones.rol ?? 'cliente' }, supabase }
   const m = cargar('app/mis-compras/actions.ts', {
     'next/cache': { revalidatePath: ruta => rutas.push(ruta) },
     '@/lib/auth/sesion': { obtenerSesionActual: async () => sesion },
@@ -48,7 +48,7 @@ async function main() {
     assert.ok(compartido.validarReporte({ ...input, descripcion: 'a'.repeat(5) }))
     assert.ok(compartido.validarReporte({ ...input, descripcion: 'a'.repeat(2000) }))
   })
-  for (const opciones of [{ sinSesion: true }, { inactivo: true }]) {
+  for (const opciones of [{ sinSesion: true }, { inactivo: true }, ...['admin', 'organizador', 'supervisor', 'recargador', 'devolucion', 'negocio', 'ayudante'].map(rol => ({ rol }))]) {
     await prueba('cuenta ausente/inactiva no envía reportes', async () => {
       const a = accion(opciones); assert.equal((await a.enviar(input)).ok, false); assert.equal(a.llamadas.length, 0)
     })

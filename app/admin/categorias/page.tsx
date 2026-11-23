@@ -29,15 +29,15 @@ function Formulario({ cat }: { cat: CategoriaAdmin | null }) {
       <h2 className="mb-4 font-bold text-white">{cat ? `Editar "${cat.nombre}"` : 'Nueva categoría'}</h2>
       {cat && <input type="hidden" name="id" value={cat.id} />}
       <div className="grid gap-4 md:grid-cols-[1fr_2fr_10rem]">
-        <label className="text-[11px] font-bold uppercase tracking-wide text-muted">
+        <label className="text-[12px] font-bold uppercase tracking-wide text-muted">
           Nombre
           <input name="nombre" defaultValue={cat?.nombre ?? ''} required minLength={2} maxLength={80} className={`${campo} mt-1.5 normal-case`} />
         </label>
-        <label className="text-[11px] font-bold uppercase tracking-wide text-muted">
+        <label className="text-[12px] font-bold uppercase tracking-wide text-muted">
           Descripción
           <input name="descripcion" defaultValue={cat?.descripcion ?? ''} maxLength={255} className={`${campo} mt-1.5 normal-case`} />
         </label>
-        <label className="text-[11px] font-bold uppercase tracking-wide text-muted">
+        <label className="text-[12px] font-bold uppercase tracking-wide text-muted">
           Estado
           <select name="estado" defaultValue={cat && !cat.activa ? 'inactiva' : 'activa'} className={`${campo} mt-1.5 normal-case`}>
             <option value="activa">Activa</option>
@@ -92,7 +92,7 @@ export default async function CategoriasPage({
       </Form>
 
       {ERRORES[un(p.error)] && (
-        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {ERRORES[un(p.error)]}
         </p>
       )}
@@ -112,7 +112,7 @@ export default async function CategoriasPage({
         ) : (
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead>
-              <tr className="text-[10px] uppercase tracking-wide text-muted/70">
+              <tr className="text-[12px] uppercase tracking-wide text-muted/70">
                 <th className="px-3 py-3 font-bold">Nombre</th>
                 <th className="px-3 py-3 font-bold">Descripción</th>
                 <th className="px-3 py-3 font-bold">Estado</th>
@@ -131,7 +131,7 @@ export default async function CategoriasPage({
                       <button
                         type="submit"
                         title={c.activa ? 'Clic para desactivar' : 'Clic para activar'}
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                        className={`rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${
                           c.activa ? 'border-emerald-400 text-emerald-400' : 'border-red-500 text-red-500'
                         }`}
                       >

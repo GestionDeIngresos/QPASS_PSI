@@ -29,8 +29,8 @@ const ERRORES: Record<string, string> = {
 function EstadoBadge({ activo }: { activo: boolean }) {
   return (
     <span
-      className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-        activo ? 'border-green-400 text-green-400' : 'border-pink/70 text-pink'
+      className={`inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase ${
+        activo ? 'border-green-400 text-green-400' : 'border-pink/70 text-accent'
       }`}
     >
       {activo ? 'Activo' : 'Inactivo'}
@@ -38,7 +38,7 @@ function EstadoBadge({ activo }: { activo: boolean }) {
   )
 }
 
-const BTN = 'rounded-md px-3 py-1.5 text-[11px] font-bold transition'
+const BTN = 'rounded-md px-3 py-1.5 text-[12px] font-bold transition'
 const SELECT = 'rounded-lg border border-border bg-bg px-3 py-2 text-xs font-semibold text-white outline-none transition focus:border-pink [color-scheme:dark]'
 
 // /negocio/ayudantes → HU 57/58: lista y gestión de ayudantes
@@ -54,6 +54,10 @@ export default async function AyudantesPage({
     supabase.rpc('listar_ayudantes_dueno'),
     supabase.from('negocios').select('id, nombre').eq('dueno_id', user.id).order('nombre'),
   ])
+
+  if (rpcResult.error || negociosResult.error) {
+    throw new Error('No se pudieron cargar tus ayudantes. Intenta de nuevo.')
+  }
 
   const todosAyudantes = (rpcResult.data ?? []) as AyudanteInfo[]
   const negocios = (negociosResult.data ?? []) as { id: number; nombre: string }[]
@@ -126,7 +130,7 @@ export default async function AyudantesPage({
         </p>
       )}
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {error}
         </p>
       )}
@@ -152,7 +156,7 @@ export default async function AyudantesPage({
           {/* Escritorio: tabla */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead className="text-[10px] uppercase tracking-wide text-muted">
+              <thead className="text-[12px] uppercase tracking-wide text-muted">
                 <tr className="border-b border-border">
                   <th className="px-3 py-3 font-semibold">Nombre</th>
                   <th className="px-3 py-3 font-semibold">Correo electrónico</th>

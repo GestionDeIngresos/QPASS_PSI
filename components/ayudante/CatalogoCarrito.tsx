@@ -45,7 +45,7 @@ export function CatalogoCarrito({ datos, onCambio }: { datos: DatosCatalogo; onC
       <p className="font-bold">Demostración · Productos y negocios ficticios</p><p className="mt-1">Catálogo ficticio para simulación. Sin cobros reales.</p>
     </div>}
     <p className="text-sm text-muted">Importes informativos: el cobro deberá verificar disponibilidad y recalcular precios vigentes antes de confirmarse.</p>
-    {error && <p role="alert" className="rounded-lg border border-pink/40 p-3 text-sm text-pink">{error}</p>}
+    {error && <p role="alert" className="rounded-lg border border-pink/40 p-3 text-sm text-accent">{error}</p>}
     {cambioPendiente !== null && <div role="alert" className="space-y-3 rounded-xl border border-pink/50 bg-card p-4">
       <p className="text-sm">Cambiar de negocio vaciará el carrito actual. ¿Deseas continuar?</p>
       <div className="flex flex-wrap gap-3"><button type="button" onClick={() => aplicar({ tipo: 'negocio', negocioId: cambioPendiente, confirmarVaciado: true })} className="rounded-lg bg-pink px-4 py-2 text-sm font-bold">Cambiar y vaciar carrito</button>
@@ -63,17 +63,17 @@ export function CatalogoCarrito({ datos, onCambio }: { datos: DatosCatalogo; onC
             const disponible = p.disponibleParaVenta === true && precioValido(p.precioEnPuntos);
             return <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg p-4">
               <div className="min-w-0 flex-1"><p className="break-words font-semibold">{p.nombre}</p><p className="mt-1 text-sm text-cyan">{precioValido(p.precioEnPuntos) ? `${p.precioEnPuntos} puntos` : 'Precio no disponible'}</p>
-                {!disponible && <p className="mt-1 text-xs text-pink">No disponible</p>}</div>
+                {!disponible && <p className="mt-1 text-xs text-accent">No disponible</p>}</div>
               <button type="button" disabled={!disponible} onClick={() => aplicar({ tipo: 'agregar', productoId: p.id })} aria-label={`Añadir ${p.nombre}`} className="rounded-lg bg-pink px-4 py-2 text-sm font-bold disabled:opacity-40">Añadir</button>
             </li>;
           })}
         </ul>}
       </section>
       <section className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">2. Carrito</h2><button type="button" disabled={!carrito.lineas.length} onClick={() => aplicar({ tipo: 'vaciar' })} className="text-sm font-semibold text-pink disabled:opacity-40">Vaciar carrito</button></div>
-        {!resumen.ok ? <p role="alert" className="text-sm text-pink">{errores[resumen.error]} Vacía el carrito para empezar de nuevo.</p> : resumen.lineas.length === 0 ? <p className="text-sm text-muted">Tu carrito está vacío.</p> : <ul className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">2. Carrito</h2><button type="button" disabled={!carrito.lineas.length} onClick={() => aplicar({ tipo: 'vaciar' })} className="text-sm font-semibold text-accent disabled:opacity-40">Vaciar carrito</button></div>
+        {!resumen.ok ? <p role="alert" className="text-sm text-accent">{errores[resumen.error]} Vacía el carrito para empezar de nuevo.</p> : resumen.lineas.length === 0 ? <p className="text-sm text-muted">Tu carrito está vacío.</p> : <ul className="space-y-4">
           {resumen.lineas.map(l => <li key={l.producto.id} className="space-y-3 border-b border-border pb-4">
-            <div className="flex items-start justify-between gap-3"><p className="min-w-0 break-words font-semibold">{l.producto.nombre}</p><button type="button" onClick={() => aplicar({ tipo: 'eliminar', productoId: l.producto.id })} aria-label={`Eliminar ${l.producto.nombre}`} className="shrink-0 text-xs font-semibold text-pink">Eliminar</button></div>
+            <div className="flex items-start justify-between gap-3"><p className="min-w-0 break-words font-semibold">{l.producto.nombre}</p><button type="button" onClick={() => aplicar({ tipo: 'eliminar', productoId: l.producto.id })} aria-label={`Eliminar ${l.producto.nombre}`} className="shrink-0 text-xs font-semibold text-accent">Eliminar</button></div>
             <div className="flex flex-wrap items-center justify-between gap-3"><label className="text-xs text-muted">Cantidad<input aria-label={`Cantidad de ${l.producto.nombre}`} type="number" min={1} max={MAX_CANTIDAD_PROVISIONAL} step={1} value={l.cantidad}
               onChange={e => aplicar({ tipo: 'cantidad', productoId: l.producto.id, cantidad: e.target.value === '' ? NaN : Number(e.target.value) })} className="ml-2 w-20 rounded-lg border border-border bg-bg p-2 text-sm text-white" /></label>
               <span className="break-all text-sm text-cyan">{l.subtotal} puntos</span></div>

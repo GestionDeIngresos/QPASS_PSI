@@ -15,7 +15,9 @@ function Icono({ tipo }: { tipo: ItemMenuOrganizador['icono'] }) {
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
   }
-  return tipo === 'calendario' ? (
+  return tipo === 'qr' ? (
+    <svg {...comun}><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="15" y="3" width="6" height="6" rx="1" /><rect x="3" y="15" width="6" height="6" rx="1" /><path d="M15 15h3v3h3M15 21h3M21 12v3M12 3v3M3 12h6" /></svg>
+  ) : tipo === 'calendario' ? (
     <svg {...comun}>
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M16 3v4M8 3v4M3 11h18" />
@@ -49,7 +51,7 @@ export function OrganizadorNav({ horizontal = false }: { horizontal?: boolean })
                 : 'border-transparent text-muted hover:bg-white/5 hover:text-white'
             }`}
           >
-            <span className={actual ? 'text-pink' : ''}>
+            <span className={actual ? 'text-accent' : ''}>
               <Icono tipo={item.icono} />
             </span>
             {item.etiqueta}

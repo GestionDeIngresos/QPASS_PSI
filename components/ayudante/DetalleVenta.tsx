@@ -14,7 +14,7 @@ export function DetalleVenta({ venta, comprobante = false }: { venta: VentaAutor
     </table></div>
     <p className="flex flex-wrap justify-between gap-3 text-lg font-bold"><span>Total confirmado</span><span className="break-all text-cyan">{venta.total} puntos</span></p>
     <p className="text-xs text-muted">Importes históricos del registro confirmado. No se utilizan precios del catálogo actual ni del carrito.</p>
-    <div className="flex flex-wrap gap-4 text-sm font-semibold text-pink"><Link href="/ayudante/historial" className="hover:underline">Volver al historial</Link>
+    <div className="flex flex-wrap gap-4 text-sm font-semibold text-accent"><Link href="/ayudante/historial" className="hover:underline">Volver al historial</Link>
       {!comprobante && <Link href={`/ayudante/ventas/${encodeURIComponent(venta.id)}/comprobante`} className="hover:underline">Ver comprobante</Link>}
       {comprobante && <Link href={`/ayudante/ventas/${encodeURIComponent(venta.id)}`} className="hover:underline">Ver detalle</Link>}
     </div>

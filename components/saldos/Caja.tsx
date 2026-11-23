@@ -36,7 +36,7 @@ type Intento = {
 const campo =
   'w-full rounded-lg border border-border bg-bg px-3 py-2 text-white disabled:opacity-60'
 const boton =
-  'rounded-lg border border-pink px-4 py-2 font-semibold text-pink disabled:opacity-40'
+  'rounded-lg border border-pink px-4 py-2 font-semibold text-accent disabled:opacity-40'
 export function Caja({
   rol,
   eventos,
@@ -56,12 +56,14 @@ export function Caja({
   const [preparandoFoto, setPreparandoFoto] = useState(false)
   const [resultado, setResultado] = useState<ResultadoCaja | null>(null)
   const [mensaje, setMensaje] = useState('')
+  const [progreso, setProgreso] = useState('')
   const [pendiente, startTransition] = useTransition()
   const ocupado = useRef(false)
   const router = useRouter()
   const clave = `qpass:devb:${cuentaId}:${rol}`
   const tasa = eventos.find((e) => e.id === evento)?.tasa
   const bloqueado = !!intento || pendiente
+  const evidenciasListas = rol !== 'devolucion' || Boolean((intento?.comprobante || comprobante) && (intento?.foto || foto))
 
   function persistir(i: Intento) {
     sessionStorage.setItem(clave, JSON.stringify(i))
@@ -137,6 +139,8 @@ export function Caja({
     )
       return
     ocupado.current = true
+    setMensaje('')
+    setProgreso('Preparando la operación…')
     startTransition(async () => {
       try {
         let i = { ...intento }
@@ -153,6 +157,7 @@ export function Caja({
               return
             }
             const f = new FormData()
+            setProgreso(tipo === 'comprobante' ? 'Guardando el comprobante…' : 'Guardando la foto del usuario…')
             f.set('evento', String(i.evento))
             f.set('solicitud', i.solicitud)
             f.set('tipo', tipo)
@@ -168,6 +173,7 @@ export function Caja({
         }
         i = { ...i, enviado: true }
         persistir(i)
+        setProgreso('Confirmando la operación y actualizando el saldo…')
         const respuesta =
           rol === 'recargador'
             ? await confirmarRecarga(i.evento, i.codigo, i.importe, i.solicitud)
@@ -194,6 +200,7 @@ export function Caja({
         })
       } finally {
         ocupado.current = false
+        setProgreso('')
       }
     })
   }
@@ -213,6 +220,7 @@ export function Caja({
     setFoto(null)
     setResultado(null)
     setMensaje('')
+    setProgreso('')
   }
   if (!eventos.length)
     return (
@@ -221,7 +229,7 @@ export function Caja({
       </p>
     )
   return (
-    <div className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-7">
+    <div className="mx-auto w-full max-w-2xl space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-7">
       <p className="rounded-lg border border-yellow-400/40 p-3 text-sm text-yellow-200">
         Operación simulada. No se realizan cobros ni transferencias bancarias
         reales.
@@ -315,7 +323,7 @@ export function Caja({
           inputMode="decimal"
           maxLength={11}
           placeholder="0.00"
-          onChange={(e) => setImporte(e.target.value)}
+          onChange={(e) => setImporte(e.target.value.replace(',', '.'))}
         />
       </label>
       {!intento && (
@@ -351,9 +359,17 @@ export function Caja({
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     disabled={pendiente}
-                    onChange={(e) =>
-                      setComprobante(e.target.files?.[0] ?? null)
-                    }
+                    onChange={(e) => {
+                      const archivo = e.target.files?.[0] ?? null
+                      setComprobante(null)
+                      if (archivo && (archivo.size === 0 || archivo.size > 2097152 || !['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type))) {
+                        setMensaje('El comprobante debe ser una imagen JPG, PNG o WEBP de hasta 2 MB.')
+                        e.target.value = ''
+                        return
+                      }
+                      setMensaje('')
+                      setComprobante(archivo)
+                    }}
                   />
                 )}
               </label>
@@ -380,18 +396,32 @@ export function Caja({
               </p>
             </>
           )}
+          {rol === 'devolucion' && resultado?.estado !== 'confirmada' && (
+            <p role="status" className={`rounded-lg border p-3 text-sm ${evidenciasListas ? 'border-cyan/40 text-cyan' : 'border-border text-muted'}`}>
+              {evidenciasListas ? 'Comprobante y foto listos. Ya puedes confirmar la devolución.' : `Para confirmar falta ${!(intento.comprobante || comprobante) ? 'adjuntar el comprobante' : ''}${!(intento.comprobante || comprobante) && !(intento.foto || foto) ? ' y ' : ''}${!(intento.foto || foto) ? 'tomar o elegir la foto del usuario' : ''}.`}
+            </p>
+          )}
+          {progreso && <p role="status" aria-live="polite" className="rounded-lg border border-cyan/40 bg-cyan/10 p-3 text-sm font-semibold text-cyan">{progreso} No cierres esta pantalla.</p>}
+          {mensaje && <p role="alert" className="rounded-lg border border-border bg-bg p-3 text-sm text-white">{mensaje}</p>}
+          {resultado && (resultado.estado === 'confirmada' ? (
+            <div role="status" className="rounded-xl border border-cyan bg-cyan/10 p-4 text-cyan">
+              <p className="font-bold">Operación simulada registrada · {resultado.operacion.referencia}</p>
+              <p className="mt-1 text-sm">Puntos: {resultado.operacion.puntos} · Importe: {resultado.operacion.importe} Bs · Saldo resultante: {resultado.operacion.saldo} pts</p>
+            </div>
+          ) : <p role="alert" className="rounded-lg border border-pink/40 bg-pink/10 p-3 text-sm text-white">{resultado.mensaje}</p>)}
           <div className="flex flex-wrap gap-3">
             <button
               className={boton}
               disabled={
                 pendiente ||
                 preparandoFoto ||
+                !evidenciasListas ||
                 resultado?.estado === 'confirmada'
               }
               onClick={ejecutar}
             >
               {pendiente
-                ? 'Procesando…'
+                ? progreso || 'Procesando…'
                 : resultado?.estado === 'incierto'
                   ? 'Reintentar mismo intento'
                   : 'Confirmar operación simulada'}
@@ -410,12 +440,12 @@ export function Caja({
           </div>
         </div>
       )}
-      {mensaje && (
+      {mensaje && !intento && (
         <p role="status" className="text-sm text-muted">
           {mensaje}
         </p>
       )}
-      {resultado?.estado === 'confirmada' ? (
+      {!intento && (resultado?.estado === 'confirmada' ? (
         <div
           role="status"
           className="space-y-1 rounded-xl border border-cyan p-4 text-cyan"
@@ -431,11 +461,11 @@ export function Caja({
         </div>
       ) : (
         resultado && (
-          <p role="alert" className="text-pink">
+          <p role="alert" className="text-accent">
             {resultado.mensaje}
           </p>
         )
-      )}
+      ))}
     </div>
   )
 }

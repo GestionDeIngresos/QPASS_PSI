@@ -21,11 +21,16 @@ export async function consultarEntrada(codigo: string, evento: number) {
 }
 export async function subirFotoAcceso(form: FormData) {
   const { supabase, user } = await exigirSupervisor()
-  const foto = form.get('foto'), evento = Number(form.get('evento')), solicitud = String(form.get('solicitud') ?? '')
+  let foto = form.get('foto')
+  const evento = Number(form.get('evento')), solicitud = String(form.get('solicitud') ?? '')
+  if (!(foto instanceof File) && form.get('archivoRuta') && Number.isSafeInteger(evento) && evento > 0 && uuid(solicitud)) {
+    const { recuperarArchivoPrivado } = await import('@/lib/archivos/servidor')
+    foto = await recuperarArchivoPrivado(form, supabase, 'accesos', `${user.id}/${evento}/${solicitud}.`)
+  }
   if (!(foto instanceof File) || foto.size === 0 || foto.size > 5242880 || !['image/jpeg', 'image/png', 'image/webp'].includes(foto.type) || !Number.isSafeInteger(evento) || evento < 1 || !uuid(solicitud)) return { error: 'Adjunta una imagen JPG, PNG o WEBP de hasta 5 MB.' }
   const ext = foto.type === 'image/png' ? 'png' : foto.type === 'image/webp' ? 'webp' : 'jpg'
   const ruta = `${user.id}/${evento}/${solicitud}.${ext}`
-  const { error } = await supabase.storage.from('accesos').upload(ruta, foto, { contentType: foto.type, upsert: false })
+  const { error } = form.get('archivoRuta') ? { error: null } : await supabase.storage.from('accesos').upload(ruta, foto, { contentType: foto.type, upsert: false })
   // En caso de respuesta perdida, comprobar si ya existe el mismo objeto.
   if (error) {
     const { data } = await supabase.storage.from('accesos').createSignedUrl(ruta, 30)

@@ -7,7 +7,7 @@ import { formatearRangoCorto, type SolicitudAdmin } from '@/lib/admin/solicitude
 const ESTILOS = {
   en_revision: { barra: 'bg-amber-400', pill: 'border-amber-400 text-amber-400', texto: 'PENDIENTE' },
   aprobada: { barra: 'bg-green-400', pill: 'border-green-400 text-green-400', texto: 'ACEPTADO' },
-  rechazada: { barra: 'bg-pink', pill: 'border-pink text-pink', texto: 'DENEGADO' },
+  rechazada: { barra: 'bg-pink', pill: 'border-pink text-accent', texto: 'DENEGADO' },
 } as const
 
 const BOTON = 'rounded-lg px-4 py-2 text-xs font-bold transition disabled:opacity-50'
@@ -30,7 +30,7 @@ export function SolicitudFila({ s }: { s: SolicitudAdmin }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 md:justify-end">
-        <span className={`rounded-full border px-3 py-1 text-[10px] font-bold ${estilo.pill}`}>{estilo.texto}</span>
+        <span className={`rounded-full border px-3 py-1 text-[12px] font-bold ${estilo.pill}`}>{estilo.texto}</span>
 
         {s.estado === 'en_revision' && (
           <>
@@ -68,7 +68,7 @@ export function SolicitudFila({ s }: { s: SolicitudAdmin }) {
             <input type="hidden" name="id" value={s.id} />
             <BotonConfirmar
               mensaje="¿Eliminar esta solicitud y su evento? No se puede deshacer."
-              className={`${BOTON} border border-pink text-pink hover:bg-pink hover:text-white`}
+              className={`${BOTON} border border-pink text-accent hover:bg-pink hover:text-white`}
             >
               Eliminar
             </BotonConfirmar>

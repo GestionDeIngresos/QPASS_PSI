@@ -34,6 +34,7 @@ export interface CompraConEntradas {
   cargos_servicio: number;
   total: number;
   estado_pago: string;
+  metodo_pago?: 'simulado' | 'qr_comprobante' | 'gratuito';
   comprobante_url: string | null;
   creado_en: string;
   /** Resumen de compra: nunca contiene códigos QR de destinatarios. */

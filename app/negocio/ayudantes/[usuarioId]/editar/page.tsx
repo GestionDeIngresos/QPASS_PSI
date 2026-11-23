@@ -61,7 +61,7 @@ export default async function EditarAyudantePage({
       <h1 className="mb-6 text-3xl font-extrabold text-white">Editar Ayudante</h1>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {error}
         </p>
       )}
@@ -81,7 +81,7 @@ export default async function EditarAyudantePage({
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-muted">
-              Nombre completo <span className="text-pink">*</span>
+              Nombre completo <span className="text-accent">*</span>
             </label>
             <input
               name="nombre"
@@ -115,7 +115,7 @@ export default async function EditarAyudantePage({
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-muted">
-              Estado <span className="text-pink">*</span>
+              Estado <span className="text-accent">*</span>
             </label>
             <select name="activo" defaultValue={ayudante.activo ? 'true' : 'false'} className={SELECT}>
               <option value="true">Activo</option>

@@ -71,7 +71,7 @@ async function main() {
     const estados = [{ negocioId: '1', lineas: solicitud.lineas }, 'QR-PRUEBA', { nombre: 'Prueba', gastable: '10.00', reservado: '0.00' }, solicitud, { estado: 'incierto', mensaje: 'Resultado incierto' }, '', 0];
     let i = 0;
     const componente = cargar('components/ayudante/VentaIntegrada.tsx', {
-      react: { useState: () => [estados[i++], () => {}], useTransition: () => [false, () => {}] }, 'react/jsx-runtime': jsx,
+      react: { useState: () => [estados[i++], () => {}], useRef: value => ({ current: value }), useTransition: () => [false, () => {}] }, 'react/jsx-runtime': jsx,
       'next/link': { default: ({ children, ...p }) => React.createElement('a', p, children) },
       './CatalogoCarrito': { CatalogoCarrito: () => React.createElement('input', { name: 'carrito' }) },
       '@/components/qr/LectorQr': { LectorQr: () => null }, '@/lib/ayudante/carrito': cargar('lib/ayudante/carrito.ts'),

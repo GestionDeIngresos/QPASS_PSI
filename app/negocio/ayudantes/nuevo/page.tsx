@@ -47,7 +47,7 @@ export default async function NuevoAyudantePage({
       <h1 className="mb-6 text-3xl font-extrabold text-white">Registrar Ayudante</h1>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+        <p role="alert" className="mb-4 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
           {error}
         </p>
       )}
@@ -70,7 +70,7 @@ export default async function NuevoAyudantePage({
           <form action={registrarAyudante} className="flex flex-col gap-5">
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-muted">
-                Nombre completo <span className="text-pink">*</span>
+                Nombre completo <span className="text-accent">*</span>
               </label>
               <input
                 name="nombre"
@@ -85,7 +85,7 @@ export default async function NuevoAyudantePage({
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-muted">
-                Correo electrónico <span className="text-pink">*</span>
+                Correo electrónico <span className="text-accent">*</span>
               </label>
               <input
                 name="correo"
@@ -99,7 +99,7 @@ export default async function NuevoAyudantePage({
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-muted">
-                Contraseña temporal <span className="text-pink">*</span>
+                Contraseña temporal <span className="text-accent">*</span>
               </label>
               <PasswordInput
                 name="password"
@@ -111,7 +111,7 @@ export default async function NuevoAyudantePage({
 
             <div>
               <p className="mb-2 text-xs font-semibold text-muted">
-                Negocios asignados <span className="text-pink">*</span>
+                Negocios asignados <span className="text-accent">*</span>
               </p>
               <div className="flex flex-col gap-2">
                 {lista.map((n) => (

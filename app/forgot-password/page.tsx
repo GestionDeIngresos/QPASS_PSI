@@ -2,13 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { createPasswordRecoveryClient } from '@/lib/supabase/client'
 import { AuthCard } from '@/components/AuthCard'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
 export default function ForgotPasswordPage() {
-  const supabase = createClient()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -26,7 +25,7 @@ export default function ForgotPasswordPage() {
     setError(null)
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(correo, {
+      const { error } = await createPasswordRecoveryClient().auth.resetPasswordForEmail(correo, {
         redirectTo: `${window.location.origin}/reset-password`,
       })
       if (error) {
@@ -53,7 +52,7 @@ export default function ForgotPasswordPage() {
       {sent ? (
         <div role="status" className="space-y-3 text-center text-sm text-muted">
           <p>Si el correo está registrado, te llegará un enlace en unos minutos. Revisa también la carpeta de spam.</p>
-          <p>Abre el enlace en este mismo navegador y dispositivo.</p>
+          <p>Abre el enlace más reciente del correo para elegir tu nueva contraseña.</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit}>
@@ -66,7 +65,7 @@ export default function ForgotPasswordPage() {
       )}
 
       <p className="mt-6 text-center text-sm">
-        <Link href="/login" className="font-semibold text-pink hover:underline">Volver al inicio de sesión</Link>
+        <Link href="/login" className="font-semibold text-accent hover:underline">Volver al inicio de sesión</Link>
       </p>
     </AuthCard>
   )

@@ -1,27 +1,13 @@
-'use client' // los error boundaries deben ser Client Components
+'use client'
 
-import { useEffect } from 'react'
-import { Button } from '@/components/ui/Button'
-
-// Next 16 entrega `retry` (re-consulta y re-renderiza el segmento)
-export default function ErrorEventos({
-  error,
-  retry,
-}: {
-  error: Error & { digest?: string }
-  retry: () => void
-}) {
-  useEffect(() => {
-    console.error(error) // ← aquí aparece el mensaje real (ej. error de RLS o de columna)
-  }, [error])
-
+export default function ErrorEventos() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center px-6 py-24 text-center">
-      <h1 className="mb-3 text-2xl font-extrabold text-white">No pudimos cargar los eventos</h1>
-      <p className="mb-8 text-sm text-muted">Ocurrió un problema inesperado. Inténtalo otra vez.</p>
-      <Button type="button" onClick={() => retry()} className="w-auto px-8">
-        Reintentar
-      </Button>
+    <div role="alert" className="mx-auto my-12 max-w-xl rounded-2xl border border-border bg-card p-6">
+      <h1 className="text-2xl font-bold text-white">No pudimos cargar los eventos</h1>
+      <p className="mt-3 text-muted">Comprueba tu conexión y vuelve a intentarlo.</p>
+      <button type="button" onClick={() => window.location.reload()} className="mt-6 rounded-lg bg-pink px-5 py-3 font-bold text-white hover:bg-pink-hover">
+        Volver a cargar
+      </button>
     </div>
   )
 }

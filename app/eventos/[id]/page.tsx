@@ -53,6 +53,8 @@ export default async function EventoDetallePage({ params }: Props) {
           titulo={evento.titulo}
           fotoUrl={evento.foto_url}
           className="h-56 w-full sm:h-72"
+          sizes="(max-width: 672px) 100vw, 672px"
+          principal
         />
 
         <div className="space-y-6 p-6 sm:p-8">
@@ -153,7 +155,7 @@ export default async function EventoDetallePage({ params }: Props) {
 // ─── Piezas pequeñas ─────────────────────────────────────────────
 function Insignia({ children, className }: { children: React.ReactNode; className: string }) {
   return (
-    <span className={`rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${className}`}>
+    <span className={`rounded-md px-2.5 py-1 text-[12px] font-bold uppercase tracking-wide ${className}`}>
       {children}
     </span>
   )

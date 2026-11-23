@@ -135,7 +135,7 @@ export function EventoWizard({
         {paso === 4 && <PasoCronograma datos={datos} cambiar={cambiar} modo={modo} />}
 
         {error && (
-          <p role="alert" className="mt-2 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+          <p role="alert" className="mt-2 rounded-lg border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-accent">
             {error}
           </p>
         )}

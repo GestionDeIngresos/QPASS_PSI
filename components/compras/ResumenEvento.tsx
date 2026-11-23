@@ -14,7 +14,7 @@ export function ResumenEvento({ evento }: { evento: EventoDetalle }) {
       />
 
       {evento.destacado_carrusel && (
-        <span className="mb-3 inline-block rounded-full border border-pink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pink">
+        <span className="mb-3 inline-block rounded-full border border-pink px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-accent">
           Recomendado
         </span>
       )}

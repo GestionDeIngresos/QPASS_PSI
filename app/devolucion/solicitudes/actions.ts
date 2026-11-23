@@ -4,6 +4,19 @@ import { exigirPersonal } from '@/lib/saldos/server'
 import { revalidatePath } from 'next/cache'
 import { idValido, mensajeCaja } from '@/lib/saldos/validacion'
 
+export async function rechazarSolicitud(solicitudId: number): Promise<{ error?: string; ok?: true; referencia?: string }> {
+  const { supabase } = await exigirPersonal('devolucion')
+  if (!idValido(solicitudId)) return { error: 'Solicitud inválida.' }
+  try {
+    const { error } = await supabase.rpc('rechazar_solicitud_devolucion', { p_solicitud: solicitudId })
+    if (error) return { error: mensajeCaja(error.message) }
+    for (const ruta of ['/devolucion/solicitudes', '/mi-cuenta/devoluciones', '/mi-cuenta/saldos']) revalidatePath(ruta)
+    return { ok: true }
+  } catch {
+    return { error: 'No se conoce el resultado. Reintenta rechazar esta misma solicitud o revisa su estado.' }
+  }
+}
+
 // Una RPC libera la reserva, debita y registra la simulación una sola vez.
 export async function aceptarSolicitud(
   solicitudId: number
