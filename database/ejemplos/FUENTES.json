@@ -1,0 +1,112 @@
+[
+  {
+    "tema": "arte",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\arte.jpg",
+    "fuente": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1067,
+    "bytes": 158037,
+    "sha256": "5952680cf693089cff0c3833709cb0501ce508482c2ab5059b1f1f66eaebfe1d"
+  },
+  {
+    "tema": "concierto",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\concierto.jpg",
+    "fuente": "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1067,
+    "bytes": 130269,
+    "sha256": "5d2d5444f24d3610b91a5756cd343785e1772977fb9049a39d002e49d9f3facf"
+  },
+  {
+    "tema": "congreso",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\congreso.jpg",
+    "fuente": "https://images.unsplash.com/photo-1511578314322-379afb476865?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1068,
+    "bytes": 188897,
+    "sha256": "5ef79adf06a4d759075451938c1a8c9ddf94a412eedaa9340da2bc8301bb935f"
+  },
+  {
+    "tema": "cultura",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\cultura.jpg",
+    "fuente": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1068,
+    "bytes": 297703,
+    "sha256": "a630c2df227e605f3e17268e54f41a6750649ef13264393fd0462a72f3060d38"
+  },
+  {
+    "tema": "deporte",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\deporte.jpg",
+    "fuente": "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1067,
+    "bytes": 217075,
+    "sha256": "7b10df9eca9499667ffd7bbc41aeeed20728d31ff663655f89570263af67770e"
+  },
+  {
+    "tema": "electronica",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\electronica.jpg",
+    "fuente": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1067,
+    "bytes": 109217,
+    "sha256": "899620c0ecefc65f41d854a3b2511c8944e3da4cab85512e983a9b02b4733ad7"
+  },
+  {
+    "tema": "festival",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\festival.jpg",
+    "fuente": "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1067,
+    "bytes": 156835,
+    "sha256": "bd8150b532bf9aa0f6ca3f2b2bd866d150ba59a73c2c25eabefb02276ef03081"
+  },
+  {
+    "tema": "gastronomia",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\gastronomia.jpg",
+    "fuente": "https://images.unsplash.com/photo-1700513971603-eda40374ba0a?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1067,
+    "bytes": 365234,
+    "sha256": "1e1d711fb2ddfbb5029e328da394437492669e3e97527a215ccb70fa801075f0"
+  },
+  {
+    "tema": "musica",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\musica.jpg",
+    "fuente": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1200,
+    "bytes": 442699,
+    "sha256": "204475ecb7d8e391de3b5fd2df72ec55ad8d03c609e79beefef78953f3df97e5"
+  },
+  {
+    "tema": "tecnologia",
+    "local": "ARCHIVOS CONTEXTO IA\\IMAGENES_DEMO\\tecnologia.jpg",
+    "fuente": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&q=85&fit=max&fm=jpg",
+    "licencia": "https://unsplash.com/license",
+    "uso": "Fotografía real de ambiente; no acredita que el evento de ejemplo haya ocurrido en ese lugar.",
+    "ancho": 1600,
+    "alto": 1067,
+    "bytes": 105702,
+    "sha256": "a5082ec7b70f760cdaa603dafa2600e8b13b3b4697cd79033d96630cc2b710f3"
+  }
+]

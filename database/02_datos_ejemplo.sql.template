@@ -1,0 +1,358 @@
+-- QPass: reemplazo completo AUTORIZADO por el usuario. Solo datos públicos de QPass.
+-- Datos ficticios; fotos reales de ambiente. No acredita pagos ni asistencia reales.
+-- Auth/Storage se administran fuera de esta transacción con respaldo y lista exacta.
+begin;
+do $$begin if exists(select 1 from public.eventos) or exists(select 1 from public.compras) or (select count(*) from auth.users)<>8 then raise exception 'SOLO_REPLICA_NUEVA: proyecto no vacio o usuarios extra'; end if; end$$;
+set local lock_timeout='5s';
+set local statement_timeout='90s';
+set local transaction isolation level read committed;
+do $$begin if current_user<>'postgres' then raise exception 'SOLO_POSTGRES'; end if;
+ if (select count(*) from pg_tables where schemaname='public')<>32 then raise exception 'ESQUEMA_CAMBIO'; end if;
+ if not exists(select 1 from auth.users where id='__UUID_ADMIN__'::uuid and email='admin1@gmail.com') then raise exception 'CUENTAS_NO_PREPARADAS'; end if;
+end$$;
+-- Sin CASCADE: cualquier referencia externa inesperada hace fallar toda la operación.
+truncate table public."asignaciones_staff", public."auditoria_accesos", public."ayudantes", public."ayudantes_altas_autorizadas", public."categorias_evento", public."compras", public."devb_conversion", public."devb_movimientos", public."devc_parametros", public."devoluciones", public."entradas", public."eventos", public."intentos_compra_prueba", public."lotes_qr_fisico", public."negocios", public."negocios_eventos", public."pagos_entrada_qr", public."pagos_entrada_qr_lineas", public."productos", public."recargas", public."registros_acceso", public."reportes_acceso", public."reportes_entrada", public."reportes_recarga", public."saldos_puntos", public."solicitudes_devolucion", public."solicitudes_organizador", public."tipos_ticket", public."usuarios", public."venta_items", public."ventas", public."vinculos_qr_fisico" restart identity;
+
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_ADMIN__','Andrés Gabriel Molina Rojas','7316041','admin1@gmail.com','admin',true);
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_CLIENTE__','Valeria Camila Rojas Méndez','7316042','cliente1@gmail.com','cliente',true);
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_ORGANIZADOR__','Diego Fernando Arce Salinas','7316043','organizador1@gmail.com','organizador',true);
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_RECARGADOR__','Lucía Fernanda Vargas Ríos','7316044','recargador1@gmail.com','recargador',true);
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_SUPERVISOR__','Gabriel Andrés Quispe Torres','7316045','supervisor1@gmail.com','supervisor',true);
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_DEVOLUCION__','Mariana Belén Vega Rojas','7316046','devolucion1@gmail.com','devolucion',true);
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_NEGOCIO__','Sebastián Alejandro Mendoza Paz','7316047','negocio1@gmail.com','negocio',true);
+
+insert into public.usuarios(id,nombre,carnet_identidad,correo,rol,activo) values('__UUID_AYUDANTE__','Nicolás Daniel Flores Roca','7316048','ayudante1@gmail.com','ayudante',true);
+
+insert into public.devc_parametros(clave,valor) values('plazo_devolucion_horas',48);
+
+insert into public.categorias_evento(id,nombre,descripcion,estado) values(1,'Conciertos','Experiencias de conciertos para todos los públicos.',true);
+
+insert into public.categorias_evento(id,nombre,descripcion,estado) values(2,'Música electrónica','Experiencias de música electrónica para todos los públicos.',true);
+
+insert into public.categorias_evento(id,nombre,descripcion,estado) values(3,'Gastronomía','Experiencias de gastronomía para todos los públicos.',true);
+
+insert into public.categorias_evento(id,nombre,descripcion,estado) values(4,'Tecnología y negocios','Experiencias de tecnología y negocios para todos los públicos.',true);
+
+insert into public.categorias_evento(id,nombre,descripcion,estado) values(5,'Arte y cultura','Experiencias de arte y cultura para todos los públicos.',true);
+
+insert into public.categorias_evento(id,nombre,descripcion,estado) values(6,'Deportes','Experiencias de deportes para todos los públicos.',true);
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(1,'__UUID_ORGANIZADOR__',1,'Noche Andina: Música Bajo las Estrellas','Una velada de música en vivo con bandas invitadas, zona gastronómica y espacios para compartir. Apertura de puertas a las 18:00. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/concierto.jpg','Cochabamba · Escenario del Valle',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '7 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '7 days 18 hours')+interval '6 hours','qr_digital','publicado',true,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(1,1,'General','Acceso general al evento.',45,300,5),(2,1,'Preferente','Zona preferente con cupos limitados.',70,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(1,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',1,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(2,'__UUID_ORGANIZADOR__',2,'Aurora Electronic Sessions','Una experiencia de música electrónica con sesiones de house y techno, iluminación inmersiva y control de acceso mediante manilla. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/electronica.jpg','La Paz · Espacio Aurora',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '10 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '10 days 18 hours')+interval '6 hours','qr_fisico','publicado',true,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(3,2,'General','Acceso general al evento.',70,300,5),(4,2,'Preferente','Zona preferente con cupos limitados.',95,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(2,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',2,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(3,'__UUID_ORGANIZADOR__',3,'Festival Sabores del Valle','Cocina local, propuestas de autor y bebidas sin alcohol en un encuentro pensado para disfrutar con amigos y familia. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/gastronomia.jpg','Cochabamba · Patio Gastronómico del Valle',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '5 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '5 days 18 hours')+interval '6 hours','qr_fisico','publicado',true,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(5,3,'General','Acceso general al evento.',20,300,5),(6,3,'Preferente','Zona preferente con cupos limitados.',45,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(3,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',3,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(4,'__UUID_ORGANIZADOR__',4,'Encuentro Innova Bolivia','Charlas, demostraciones y conversaciones sobre tecnología, emprendimiento y soluciones creadas en Bolivia. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/tecnologia.jpg','Santa Cruz · Centro de Encuentros Innova',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '14 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '14 days 18 hours')+interval '6 hours','qr_digital','publicado',true,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(7,4,'General','Acceso general al evento.',35,300,5),(8,4,'Preferente','Zona preferente con cupos limitados.',60,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(4,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',4,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(5,'__UUID_ORGANIZADOR__',5,'Ruta del Arte: Edición Cochabamba','Pintura, ilustración, música acústica y talleres cortos en una jornada para descubrir propuestas artísticas locales. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/arte.jpg','Cochabamba · Galería Patio Abierto',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '12 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '12 days 18 hours')+interval '6 hours','qr_digital','publicado',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(9,5,'General','Acceso general al evento.',15,300,5),(10,5,'Preferente','Zona preferente con cupos limitados.',40,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(5,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',5,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(6,'__UUID_ORGANIZADOR__',6,'Copa Urbana: Deporte y Comunidad','Encuentro abierto de atletismo recreativo y actividades de comunidad. La entrada general es gratuita; los cupos son limitados. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/deporte.jpg','Cochabamba · Complejo Deportivo Urbano',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '9 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '9 days 18 hours')+interval '6 hours','qr_digital','publicado',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(11,6,'General','Acceso general al evento.',0,300,5),(12,6,'Preferente','Zona preferente con cupos limitados.',15,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(6,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',6,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(7,'__UUID_ORGANIZADOR__',1,'Rock de Altura','Bandas de rock alternativo y una producción al aire libre, con opciones gastronómicas y zonas de descanso. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/festival.jpg','La Paz · Escenario Mirador',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '18 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '18 days 18 hours')+interval '6 hours','qr_fisico','publicado',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(13,7,'General','Acceso general al evento.',55,300,5),(14,7,'Preferente','Zona preferente con cupos limitados.',80,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(7,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',7,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(8,'__UUID_ORGANIZADOR__',3,'Encuentro del Valle: Música y Sabores','Jornada activa de la demostración: música, negocios gastronómicos y actividades culturales. Permite practicar accesos, manillas, recargas y consumos. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/cultura.jpg','Cochabamba · Patio del Encuentro',now()-interval '1 hour',now()+interval '12 hours','qr_fisico','publicado',true,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(15,8,'General','Acceso general al evento.',25,300,5),(16,8,'Preferente','Zona preferente con cupos limitados.',50,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(8,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',8,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(9,'__UUID_ORGANIZADOR__',1,'Jazz & Café del Valle','Concierto de jazz en un ambiente cercano, acompañado de café de especialidad y una selección de postres artesanales. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/musica.jpg','Cochabamba · Café Escena',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '20 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '20 days 18 hours')+interval '6 hours','qr_digital','publicado',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(17,9,'General','Acceso general al evento.',30,300,5),(18,9,'Preferente','Zona preferente con cupos limitados.',55,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(9,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',9,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(10,'__UUID_ORGANIZADOR__',4,'Feria del Emprendimiento Creativo','Edición recientemente finalizada con expositores, charlas y un circuito de experiencias. Conserva saldo para practicar la devolución virtual dentro de 48 horas. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/congreso.jpg','Santa Cruz · Sala Horizonte',now()-interval '8 hours',now()-interval '2 hours','qr_digital','publicado',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(19,10,'General','Acceso general al evento.',20,300,5),(20,10,'Preferente','Zona preferente con cupos limitados.',45,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(10,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',10,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(11,'__UUID_ORGANIZADOR__',2,'Noches del Río: Edición Anterior','Una edición anterior de la experiencia musical del río, conservada como archivo para consultar entradas e historiales. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/electronica.jpg','Tarija · Terraza del Río',now()-interval '7 days 6 hours',now()-interval '7 days','qr_fisico','publicado',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(21,11,'General','Acceso general al evento.',40,300,5),(22,11,'Preferente','Zona preferente con cupos limitados.',65,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(11,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',11,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(12,'__UUID_ORGANIZADOR__',1,'Horizonte Sonoro: Próxima Edición','Propuesta de concierto con dos escenarios y una oferta gastronómica. La solicitud espera revisión del administrador. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/festival.jpg','Sucre · Espacio Cultural Horizonte',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '25 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '25 days 18 hours')+interval '6 hours','qr_digital','pendiente_aprobacion',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(23,12,'General','Acceso general al evento.',60,300,5),(24,12,'Preferente','Zona preferente con cupos limitados.',85,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(12,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(13,'__UUID_ORGANIZADOR__',5,'Laboratorio Creativo del Valle','Propuesta en preparación con talleres artísticos. Se conserva como solicitud rechazada para mostrar los distintos estados de revisión. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/arte.jpg','Cochabamba · Taller Patio Abierto',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '28 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '28 days 18 hours')+interval '6 hours','qr_digital','borrador',false,true);
+
+insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(25,13,'General','Acceso general al evento.',10,300,5),(26,13,'Preferente','Zona preferente con cupos limitados.',35,80,3);
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(13,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+
+insert into public.solicitudes_organizador(usuario_id,evento_id,estado,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',12,'en_revision',null,null),('__UUID_ORGANIZADOR__',13,'rechazada',now(),'__UUID_ADMIN__');
+
+insert into public.asignaciones_staff(usuario_id,evento_id,rol_staff) values('__UUID_SUPERVISOR__',8,'supervisor');
+
+insert into public.asignaciones_staff(usuario_id,evento_id,rol_staff) values('__UUID_RECARGADOR__',8,'recargador');
+
+insert into public.asignaciones_staff(usuario_id,evento_id,rol_staff) values('__UUID_DEVOLUCION__',10,'devolucion');
+
+insert into public.asignaciones_staff(usuario_id,evento_id,rol_staff) values('__UUID_NEGOCIO__',8,'negocio');
+
+insert into public.asignaciones_staff(usuario_id,evento_id,rol_staff) values('__UUID_AYUDANTE__',8,'ayudante');
+
+insert into public.negocios(id,dueno_id,nombre,descripcion,estado) values(1,'__UUID_NEGOCIO__','Brasa del Valle','Hamburguesas y opciones a la parrilla preparadas al momento.',true);
+insert into public.negocios_eventos(negocio_id,evento_id,activo,contrato) values(1,8,true,'reservas_conservadoras_v1');
+insert into public.ayudantes(negocio_id,usuario_id,activo) values(1,'__UUID_AYUDANTE__',true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(1,1,'Hamburguesa clásica','Preparado al momento por Brasa del Valle.',28,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(2,1,'Hamburguesa doble','Preparado al momento por Brasa del Valle.',38,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(3,1,'Papas rústicas','Preparado al momento por Brasa del Valle.',15,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(4,1,'Combo Brasa','Preparado al momento por Brasa del Valle.',45,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(5,1,'Sándwich de verduras','Preparado al momento por Brasa del Valle.',24,true);
+
+insert into public.negocios(id,dueno_id,nombre,descripcion,estado) values(2,'__UUID_NEGOCIO__','La Esquina del Sabor','Comida callejera y bocados para disfrutar entre actividades.',true);
+insert into public.negocios_eventos(negocio_id,evento_id,activo,contrato) values(2,8,true,'reservas_conservadoras_v1');
+insert into public.ayudantes(negocio_id,usuario_id,activo) values(2,'__UUID_AYUDANTE__',true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(6,2,'Pizza personal','Preparado al momento por La Esquina del Sabor.',25,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(7,2,'Porción de pizza','Preparado al momento por La Esquina del Sabor.',12,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(8,2,'Taco de pollo','Preparado al momento por La Esquina del Sabor.',18,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(9,2,'Nachos con queso','Preparado al momento por La Esquina del Sabor.',20,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(10,2,'Combo de tacos','Preparado al momento por La Esquina del Sabor.',32,true);
+
+insert into public.negocios(id,dueno_id,nombre,descripcion,estado) values(3,'__UUID_NEGOCIO__','Café Patio Abierto','Café de especialidad, bebidas calientes y repostería.',true);
+insert into public.negocios_eventos(negocio_id,evento_id,activo,contrato) values(3,8,true,'reservas_conservadoras_v1');
+insert into public.ayudantes(negocio_id,usuario_id,activo) values(3,'__UUID_AYUDANTE__',true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(11,3,'Café americano','Preparado al momento por Café Patio Abierto.',10,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(12,3,'Capuchino','Preparado al momento por Café Patio Abierto.',15,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(13,3,'Chocolate caliente','Preparado al momento por Café Patio Abierto.',14,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(14,3,'Brownie artesanal','Preparado al momento por Café Patio Abierto.',12,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(15,3,'Té de frutas','Preparado al momento por Café Patio Abierto.',9,true);
+
+insert into public.negocios(id,dueno_id,nombre,descripcion,estado) values(4,'__UUID_NEGOCIO__','Estación Fresca','Bebidas sin alcohol y opciones refrescantes para el evento.',true);
+insert into public.negocios_eventos(negocio_id,evento_id,activo,contrato) values(4,8,true,'reservas_conservadoras_v1');
+insert into public.ayudantes(negocio_id,usuario_id,activo) values(4,'__UUID_AYUDANTE__',true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(16,4,'Agua mineral','Preparado al momento por Estación Fresca.',5,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(17,4,'Limonada natural','Preparado al momento por Estación Fresca.',12,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(18,4,'Jugo de temporada','Preparado al momento por Estación Fresca.',14,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(19,4,'Gaseosa personal','Preparado al momento por Estación Fresca.',8,true);
+
+insert into public.productos(id,negocio_id,nombre,descripcion,precio,disponible) values(20,4,'Bebida de frutos rojos','Preparado al momento por Estación Fresca.',16,true);
+
+insert into public.ayudantes_altas_autorizadas(usuario_id,dueno_id) values('__UUID_AYUDANTE__','__UUID_NEGOCIO__');
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(1,'__UUID_CLIENTE__',45,3.15,48.15,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(1,1,1,'__UUID_CLIENTE__','QPASS-ENTRADA-0001','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=1;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(2,'__UUID_CLIENTE__',70,4.9,74.90,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(2,2,3,'__UUID_CLIENTE__','QPASS-ENTRADA-0002','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=3;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(3,'__UUID_CLIENTE__',20,1.4,21.40,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(3,3,5,'__UUID_CLIENTE__','QPASS-ENTRADA-0003','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=5;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(4,'__UUID_CLIENTE__',35,2.45,37.45,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(4,4,7,'__UUID_CLIENTE__','QPASS-ENTRADA-0004','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=7;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(5,'__UUID_CLIENTE__',15,1.05,16.05,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(5,5,9,'__UUID_CLIENTE__','QPASS-ENTRADA-0005','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=9;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(6,'__UUID_CLIENTE__',55,3.85,58.85,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(6,6,13,'__UUID_CLIENTE__','QPASS-ENTRADA-0006','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=13;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(7,'__UUID_CLIENTE__',25,1.75,26.75,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(7,7,15,'__UUID_CLIENTE__','QPASS-ENTRADA-0007','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=15;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(8,'__UUID_CLIENTE__',25,1.75,26.75,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(8,8,15,'__UUID_CLIENTE__','QPASS-ENTRADA-0008','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=15;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(9,'__UUID_CLIENTE__',25,1.75,26.75,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(9,9,15,'__UUID_CLIENTE__','QPASS-ENTRADA-0009','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=15;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(10,'__UUID_CLIENTE__',30,2.1,32.10,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(10,10,17,'__UUID_CLIENTE__','QPASS-ENTRADA-0010','activa',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=17;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(11,'__UUID_CLIENTE__',20,1.4,21.40,'confirmado','demostracion',now()-interval '3 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(11,11,19,'__UUID_CLIENTE__','QPASS-ENTRADA-0011','usada',now()-interval '3 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=19;
+
+insert into public.compras(id,comprador_id,subtotal,cargos_servicio,total,estado_pago,metodo_pago,creado_en) values(12,'__UUID_CLIENTE__',40,2.8,42.80,'confirmado','demostracion',now()-interval '10 days');
+insert into public.entradas(id,compra_id,tipo_ticket_id,usuario_destino_id,codigo_qr,estado,creado_en) values(12,12,21,'__UUID_CLIENTE__','QPASS-ENTRADA-0012','usada',now()-interval '10 days');
+update public.tipos_ticket set cantidad_disponible=cantidad_disponible-1 where id=21;
+
+do $seq$declare r record;v bigint;s text;begin for r in select table_name,column_name from information_schema.columns where table_schema='public' and (column_default like 'nextval(%' or is_identity='YES') loop s:=pg_get_serial_sequence('public.'||quote_ident(r.table_name),r.column_name);if s is not null then execute format('select coalesce(max(%I),0) from public.%I',r.column_name,r.table_name) into v;perform setval(s::regclass,greatest(v,1),v>0);end if;end loop;end$seq$;
+
+select set_config('request.jwt.claim.sub','__UUID_ADMIN__',true),set_config('request.jwt.claims','{"sub":"__UUID_ADMIN__","role":"authenticated"}',true);
+
+select public.generar_lote_qr(2,10,'d0000000-0000-4000-8000-000000000102');
+
+select public.generar_lote_qr(3,10,'d0000000-0000-4000-8000-000000000103');
+
+select public.generar_lote_qr(8,10,'d0000000-0000-4000-8000-000000000108');
+
+select public.vincular_manilla((select codigo_qr from public.vinculos_qr_fisico v join public.lotes_qr_fisico l on l.id=v.lote_id where l.evento_id=8 order by v.id limit 1),'QPASS-ENTRADA-0007','7316042');
+
+select set_config('request.jwt.claim.sub','__UUID_RECARGADOR__',true),set_config('request.jwt.claims','{"sub":"__UUID_RECARGADOR__","role":"authenticated"}',true);
+
+select public.registrar_recarga(8,'QPASS-ENTRADA-0007',500,'d0000000-0000-4000-8000-000000000201');
+select public.registrar_recarga(8,'QPASS-ENTRADA-0007',120,'d0000000-0000-4000-8000-000000000202');
+select public.ajustar_recarga(2,110,'Corrección de importe en registro de demostración.','d0000000-0000-4000-8000-000000000203');
+select public.reportar_recarga(2,'Solicito revisar el ajuste mostrado en el historial de la recarga.','d0000000-0000-4000-8000-000000000204');
+
+select set_config('request.jwt.claim.sub','__UUID_AYUDANTE__',true),set_config('request.jwt.claims','{"sub":"__UUID_AYUDANTE__","role":"authenticated"}',true);
+
+select public.cobrar_venta(8,1,'QPASS-ENTRADA-0007','[{"producto_id":1,"cantidad":1}]'::jsonb,'d0000000-0000-4000-8000-000000000301',28);
+
+select public.cobrar_venta(8,2,'QPASS-ENTRADA-0007','[{"producto_id":6,"cantidad":2}]'::jsonb,'d0000000-0000-4000-8000-000000000302',50);
+
+select public.cobrar_venta(8,3,'QPASS-ENTRADA-0007','[{"producto_id":12,"cantidad":1}]'::jsonb,'d0000000-0000-4000-8000-000000000303',15);
+
+select public.cobrar_venta(8,4,'QPASS-ENTRADA-0007','[{"producto_id":16,"cantidad":2}]'::jsonb,'d0000000-0000-4000-8000-000000000304',10);
+
+select public.cobrar_venta(8,1,'QPASS-ENTRADA-0007','[{"producto_id":3,"cantidad":1}]'::jsonb,'d0000000-0000-4000-8000-000000000305',15);
+
+select public.cobrar_venta(8,2,'QPASS-ENTRADA-0007','[{"producto_id":8,"cantidad":1}]'::jsonb,'d0000000-0000-4000-8000-000000000306',18);
+
+select public.cobrar_venta(8,3,'QPASS-ENTRADA-0007','[{"producto_id":14,"cantidad":2}]'::jsonb,'d0000000-0000-4000-8000-000000000307',24);
+
+select public.cobrar_venta(8,4,'QPASS-ENTRADA-0007','[{"producto_id":17,"cantidad":1}]'::jsonb,'d0000000-0000-4000-8000-000000000308',12);
+
+select set_config('request.jwt.claim.sub','__UUID_SUPERVISOR__',true),set_config('request.jwt.claims','{"sub":"__UUID_SUPERVISOR__","role":"authenticated"}',true);
+
+select public.registrar_acceso('QPASS-ENTRADA-0007',8,true,'__UUID_SUPERVISOR__/8/acceso-demo.jpg','d0000000-0000-4000-8000-000000000401');
+select public.registrar_acceso('QPASS-ENTRADA-0007',8,false,'__UUID_SUPERVISOR__/8/acceso-demo.jpg','d0000000-0000-4000-8000-000000000402');
+select public.corregir_acceso(2,1,'denegado','Segundo intento registrado en la demostración.','Se añadió observación para documentar el intento repetido.',false);
+select public.reportar_acceso(2,'Revisar el registro del segundo intento de ingreso.','d0000000-0000-4000-8000-000000000403');
+insert into public.reportes_entrada(entrada_id,usuario_id,descripcion,estado,solicitud_id) values((select id from public.entradas where codigo_qr='QPASS-ENTRADA-0008'),'__UUID_CLIENTE__','La entrada no se visualiza correctamente al abrir el comprobante.','pendiente','d0000000-0000-4000-8000-000000000404');
+update public.entradas set estado='reportada' where codigo_qr='QPASS-ENTRADA-0008';
+
+select set_config('request.jwt.claim.sub','__UUID_DEVOLUCION__',true),set_config('request.jwt.claims','{"sub":"__UUID_DEVOLUCION__","role":"authenticated"}',true);
+
+insert into public.saldos_puntos(usuario_id,evento_id,saldo) values('__UUID_CLIENTE__',10,200),('__UUID_CLIENTE__',11,60);
+insert into public.recargas(recargador_id,usuario_id,evento_id,monto,puntos,tasa,creado_en) values('__UUID_RECARGADOR__','__UUID_CLIENTE__',10,200,200,1,now()-interval '6 hours'),('__UUID_RECARGADOR__','__UUID_CLIENTE__',11,60,60,1,now()-interval '7 days 4 hours');
+insert into public.devb_movimientos(actor_id,usuario_id,evento_id,tipo,solicitud,payload,respuesta,delta,saldo_antes,saldo_despues,recarga_id,creado_en)
+select '__UUID_RECARGADOR__','__UUID_CLIENTE__',r.evento_id,'recarga',case when r.evento_id=10 then 'd0000000-0000-4000-8000-000000000205'::uuid else 'd0000000-0000-4000-8000-000000000206'::uuid end,jsonb_build_object('tipo','recarga','evento',r.evento_id,'monto',r.monto,'demostracion',true),jsonb_build_object('id',r.id,'referencia','QR-'||r.id,'puntos',r.puntos::text,'importe',r.monto::text,'saldo',r.puntos::text,'simulada',true),r.puntos,0,r.puntos,r.id,r.creado_en from public.recargas r where r.evento_id in(10,11);
+
+select public.registrar_devolucion(10,'QPASS-ENTRADA-0011',35,'__UUID_DEVOLUCION__/10/d0000000-0000-4000-8000-000000000600/comprobante.png','__UUID_DEVOLUCION__/10/d0000000-0000-4000-8000-000000000600/foto.jpg','d0000000-0000-4000-8000-000000000600');
+
+select set_config('request.jwt.claim.sub','__UUID_CLIENTE__',true),set_config('request.jwt.claims','{"sub":"__UUID_CLIENTE__","role":"authenticated"}',true);
+
+select public.crear_solicitud_devolucion(10,40,'__UUID_CLIENTE__/10/d0000000-0000-4000-8000-000000000601.png');
+
+select set_config('request.jwt.claim.sub','__UUID_DEVOLUCION__',true),set_config('request.jwt.claims','{"sub":"__UUID_DEVOLUCION__","role":"authenticated"}',true);
+
+select public.liquidar_solicitud_devolucion(1);
+
+select set_config('request.jwt.claim.sub','__UUID_CLIENTE__',true),set_config('request.jwt.claims','{"sub":"__UUID_CLIENTE__","role":"authenticated"}',true);
+
+select public.crear_solicitud_devolucion(10,75,'__UUID_CLIENTE__/10/d0000000-0000-4000-8000-000000000601-pendiente.png');
+
+select public.preparar_pago_entrada_qr('d0000000-0000-4000-8000-000000000501','6','[{"tipo_ticket_id":"11","cantidad":1}]'::jsonb,null);
+select public.confirmar_pago_entrada_qr('d0000000-0000-4000-8000-000000000501','__UUID_CLIENTE__',null,null,null);
+select public.preparar_pago_entrada_qr('d0000000-0000-4000-8000-000000000502','1','[{"tipo_ticket_id":"1","cantidad":1}]'::jsonb,null);
+select public.cancelar_pago_entrada_qr('d0000000-0000-4000-8000-000000000502');
+select public.preparar_pago_entrada_qr('d0000000-0000-4000-8000-000000000503','2','[{"tipo_ticket_id":"3","cantidad":1}]'::jsonb,null);
+
+insert into public.intentos_compra_prueba(usuario_id,solicitud_id,seleccion,respuesta) values('__UUID_CLIENTE__','d0000000-0000-4000-8000-000000000550','{"demostracion_historica":true}'::jsonb,jsonb_build_object('compraId','1','demostracion',true));
+
+select set_config('request.jwt.claim.sub','__UUID_ADMIN__',true),set_config('request.jwt.claims','{"sub":"__UUID_ADMIN__","role":"authenticated"}',true);
+
+update public.reportes_recarga set estado='solucionado' where id=1;
+insert into public.reportes_recarga(recarga_id,usuario_id,descripcion,estado,solicitud_id) values(1,'__UUID_RECARGADOR__','Verificar la referencia de la recarga inicial del evento.','pendiente','d0000000-0000-4000-8000-000000000207');
+
+do $seq$declare r record;v bigint;s text;begin for r in select table_name,column_name from information_schema.columns where table_schema='public' and (column_default like 'nextval(%' or is_identity='YES') loop s:=pg_get_serial_sequence('public.'||quote_ident(r.table_name),r.column_name);if s is not null then execute format('select coalesce(max(%I),0) from public.%I',r.column_name,r.table_name) into v;perform setval(s::regclass,greatest(v,1),v>0);end if;end loop;end$seq$;
+
+do $validar$declare v numeric;begin
+ if (select count(*) from public.usuarios)<>8 or(select count(distinct rol) from public.usuarios)<>8 then raise exception 'CUENTAS_INCONSISTENTES';end if;
+ if exists(select 1 from public.saldos_puntos where saldo<reservado or reservado<0) then raise exception 'SALDOS_INVALIDOS';end if;
+ if exists(select 1 from public.saldos_puntos s where s.reservado<>(select coalesce(sum(d.monto_solicitado),0) from public.solicitudes_devolucion d where d.usuario_id=s.usuario_id and d.evento_id=s.evento_id and d.estado in('en_revision','aprobada') and d.liquidada_en is null)) then raise exception 'RESERVAS_INVALIDAS';end if;
+ if exists(select 1 from public.compras where total<>subtotal+cargos_servicio)then raise exception 'TOTAL_COMPRA_INVALIDO';end if;
+ if exists(select 1 from public.usuarios where foto_perfil_url is not null)then raise exception 'NO_USAR_AVATARES';end if;
+ if (select count(*) from public.eventos)<>13 or(select count(*) from public.ventas)<>8 then raise exception 'CARGA_INCOMPLETA';end if;
+ for v in select id from public.ventas loop perform public.devd_validar_venta_confirmada(x) from public.ventas x where x.id=v;end loop;
+end$validar$;
+set constraints all immediate;
+commit;
+select 'CARGA_DEMO_COMPLETA' as resultado,(select count(*) from public.usuarios) as usuarios,(select count(*) from public.eventos) as eventos,(select count(*) from public.ventas) as ventas;

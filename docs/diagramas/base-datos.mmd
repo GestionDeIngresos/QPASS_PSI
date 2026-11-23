@@ -1,0 +1,376 @@
+erDiagram
+  asignaciones_staff {
+    integer id
+    uuid usuario_id
+    integer evento_id
+    rol_usuario rol_staff
+    timestamp_with_time_zone asignado_en
+  }
+  auditoria_accesos {
+    bigint id
+    integer registro_id
+    uuid actor_id
+    text motivo
+    jsonb antes
+    jsonb despues
+    timestamp_with_time_zone creado_en
+  }
+  ayudantes {
+    integer id
+    integer negocio_id
+    uuid usuario_id
+    boolean activo
+  }
+  ayudantes_altas_autorizadas {
+    uuid usuario_id
+    uuid dueno_id
+  }
+  categorias_evento {
+    integer id
+    character_varying_80_ nombre
+    text descripcion
+    boolean estado
+  }
+  compras {
+    integer id
+    uuid comprador_id
+    numeric_10_2_ subtotal
+    numeric_10_2_ cargos_servicio
+    numeric_10_2_ total
+    estado_pago estado_pago
+    text comprobante_url
+    timestamp_with_time_zone creado_en
+    text metodo_pago
+  }
+  devb_conversion {
+    integer evento_id
+    numeric_16_6_ bs_por_punto
+    text acuerdo
+    timestamp_with_time_zone actualizado_en
+  }
+  devb_movimientos {
+    bigint id
+    uuid actor_id
+    uuid usuario_id
+    integer evento_id
+    text tipo
+    uuid solicitud
+    jsonb payload
+    jsonb respuesta
+    numeric_10_2_ delta
+    numeric_10_2_ saldo_antes
+    numeric_10_2_ saldo_despues
+    integer recarga_id
+    integer devolucion_id
+    timestamp_with_time_zone creado_en
+  }
+  devc_parametros {
+    text clave
+    integer valor
+    timestamp_with_time_zone actualizado_en
+  }
+  devoluciones {
+    integer id
+    integer solicitud_id
+    uuid usuario_id
+    uuid encargado_id
+    numeric_10_2_ monto
+    text comprobante_url
+    text foto_usuario_url
+    timestamp_with_time_zone procesado_en
+    integer evento_id
+    numeric_10_2_ importe_simulado
+    numeric_16_6_ tasa
+  }
+  entradas {
+    integer id
+    integer compra_id
+    integer tipo_ticket_id
+    uuid usuario_destino_id
+    character_varying_255_ codigo_qr
+    estado_entrada estado
+    timestamp_with_time_zone creado_en
+  }
+  eventos {
+    integer id
+    uuid organizador_id
+    integer categoria_id
+    character_varying_160_ titulo
+    text descripcion
+    text foto_url
+    character_varying_255_ ubicacion
+    text mapa_url
+    timestamp_with_time_zone fecha_evento
+    tipo_acceso_evento tipo_acceso
+    estado_evento estado
+    boolean destacado_carrusel
+    timestamp_with_time_zone creado_en
+    timestamp_with_time_zone fecha_fin
+    boolean visible_landing
+    bigint version_edicion
+  }
+  intentos_compra_prueba {
+    uuid usuario_id
+    uuid solicitud_id
+    jsonb seleccion
+    jsonb respuesta
+    timestamp_with_time_zone creado_en
+  }
+  lotes_qr_fisico {
+    integer id
+    integer evento_id
+    integer cantidad
+    uuid generado_por
+    timestamp_with_time_zone generado_en
+    uuid solicitud_id
+  }
+  negocios {
+    integer id
+    uuid dueno_id
+    character_varying_120_ nombre
+    text descripcion
+    boolean estado
+    timestamp_with_time_zone creado_en
+  }
+  negocios_eventos {
+    integer negocio_id
+    integer evento_id
+    boolean activo
+    text contrato
+  }
+  pagos_entrada_qr {
+    uuid id
+    uuid comprador_id
+    uuid destino_id
+    integer evento_id
+    jsonb seleccion
+    numeric_10_2_ subtotal
+    numeric_10_2_ cargos
+    numeric_10_2_ total
+    text estado
+    timestamp_with_time_zone creado_en
+    timestamp_with_time_zone vence_en
+    integer compra_id
+    text comprobante_ruta
+    text comprobante_sha256
+    text referencia
+  }
+  pagos_entrada_qr_lineas {
+    bigint id
+    uuid pago_id
+    integer ticket_id
+    integer ticket_ref
+    text nombre
+    numeric_10_2_ precio
+    integer cantidad
+    integer limite
+  }
+  productos {
+    integer id
+    integer negocio_id
+    character_varying_120_ nombre
+    text descripcion
+    numeric_10_2_ precio
+    boolean disponible
+  }
+  recargas {
+    integer id
+    uuid recargador_id
+    uuid usuario_id
+    integer evento_id
+    numeric_10_2_ monto
+    timestamp_with_time_zone creado_en
+    numeric_10_2_ puntos
+    numeric_16_6_ tasa
+  }
+  registros_acceso {
+    integer id
+    uuid supervisor_id
+    integer entrada_id
+    resultado_acceso resultado
+    text foto_url
+    timestamp_with_time_zone registrado_en
+    uuid solicitud_id
+    text codigo_leido
+    text observacion
+    boolean eliminado
+    integer version
+  }
+  reportes_acceso {
+    integer id
+    integer registro_acceso_id
+    uuid usuario_id
+    text descripcion
+    estado_reporte estado
+    timestamp_with_time_zone creado_en
+    uuid solicitud_id
+  }
+  reportes_entrada {
+    integer id
+    integer entrada_id
+    uuid usuario_id
+    text descripcion
+    estado_reporte estado
+    timestamp_with_time_zone creado_en
+    uuid solicitud_id
+  }
+  reportes_recarga {
+    integer id
+    integer recarga_id
+    uuid usuario_id
+    text descripcion
+    estado_reporte estado
+    timestamp_with_time_zone creado_en
+    uuid solicitud_id
+  }
+  saldos_puntos {
+    integer id
+    uuid usuario_id
+    integer evento_id
+    numeric_10_2_ saldo
+    numeric_10_2_ reservado
+  }
+  solicitudes_devolucion {
+    integer id
+    uuid usuario_id
+    integer evento_id
+    numeric_10_2_ monto_solicitado
+    text qr_bancario_url
+    estado_solicitud estado
+    timestamp_with_time_zone creado_en
+    timestamp_with_time_zone liquidada_en
+    timestamp_with_time_zone cancelada_en
+  }
+  solicitudes_organizador {
+    integer id
+    uuid usuario_id
+    estado_solicitud estado
+    timestamp_with_time_zone solicitado_en
+    timestamp_with_time_zone revisado_en
+    uuid revisado_por
+    integer evento_id
+  }
+  tipos_ticket {
+    integer id
+    integer evento_id
+    character_varying_80_ nombre
+    text descripcion
+    numeric_10_2_ precio
+    integer cantidad_disponible
+    integer limite_por_usuario
+    bigint version_edicion
+  }
+  usuarios {
+    uuid id
+    character_varying_120_ nombre
+    character_varying_20_ carnet_identidad
+    character_varying_160_ correo
+    rol_usuario rol
+    text foto_perfil_url
+    timestamp_with_time_zone creado_en
+    timestamp_with_time_zone actualizado_en
+    boolean activo
+  }
+  venta_items {
+    integer id
+    integer venta_id
+    integer producto_id
+    integer cantidad
+    numeric_10_2_ precio_unitario
+    text producto_nombre_historico
+  }
+  ventas {
+    integer id
+    integer ayudante_id
+    integer negocio_id
+    uuid cliente_id
+    integer evento_id
+    numeric_10_2_ total
+    text comprobante_url
+    timestamp_with_time_zone creado_en
+    uuid solicitud_id
+    jsonb solicitud_payload
+    timestamp_with_time_zone confirmada_en
+    text negocio_nombre_historico
+    integer entrada_id
+    uuid cobrador_id
+    jsonb respuesta
+  }
+  vinculos_qr_fisico {
+    integer id
+    integer lote_id
+    character_varying_255_ codigo_qr
+    character_varying_50_ carnet_identidad
+    text foto_carnet_url
+    uuid usuario_id
+    timestamp_with_time_zone vinculado_en
+    integer entrada_id
+  }
+  usuarios ||--o{ ayudantes : "ayudantes_usuario_id_fkey"
+  ayudantes ||--o{ ventas : "ventas_ayudante_id_fkey"
+  negocios ||--o{ ventas : "ventas_negocio_id_fkey"
+  usuarios ||--o{ ventas : "ventas_cliente_id_fkey"
+  auth ||--o{ usuarios : "usuarios_id_fkey"
+  usuarios ||--o{ solicitudes_organizador : "solicitudes_organizador_usuario_id_fkey"
+  usuarios ||--o{ solicitudes_organizador : "solicitudes_organizador_revisado_por_fkey"
+  usuarios ||--o{ eventos : "eventos_organizador_id_fkey"
+  categorias_evento ||--o{ eventos : "eventos_categoria_id_fkey"
+  eventos ||--o{ ventas : "ventas_evento_id_fkey"
+  ventas ||--o{ venta_items : "venta_items_venta_id_fkey"
+  productos ||--o{ venta_items : "venta_items_producto_id_fkey"
+  eventos ||--o{ solicitudes_organizador : "solicitudes_organizador_evento_id_fkey"
+  eventos ||--o{ tipos_ticket : "tipos_ticket_evento_id_fkey"
+  usuarios ||--o{ compras : "compras_comprador_id_fkey"
+  compras ||--o{ entradas : "entradas_compra_id_fkey"
+  tipos_ticket ||--o{ entradas : "entradas_tipo_ticket_id_fkey"
+  usuarios ||--o{ entradas : "entradas_usuario_destino_id_fkey"
+  entradas ||--o{ reportes_entrada : "reportes_entrada_entrada_id_fkey"
+  usuarios ||--o{ reportes_entrada : "reportes_entrada_usuario_id_fkey"
+  usuarios ||--o{ saldos_puntos : "saldos_puntos_usuario_id_fkey"
+  eventos ||--o{ saldos_puntos : "saldos_puntos_evento_id_fkey"
+  usuarios ||--o{ solicitudes_devolucion : "solicitudes_devolucion_usuario_id_fkey"
+  eventos ||--o{ solicitudes_devolucion : "solicitudes_devolucion_evento_id_fkey"
+  solicitudes_devolucion ||--o{ devoluciones : "devoluciones_solicitud_id_fkey"
+  usuarios ||--o{ devoluciones : "devoluciones_usuario_id_fkey"
+  usuarios ||--o{ devoluciones : "devoluciones_encargado_id_fkey"
+  usuarios ||--o{ asignaciones_staff : "asignaciones_staff_usuario_id_fkey"
+  eventos ||--o{ asignaciones_staff : "asignaciones_staff_evento_id_fkey"
+  usuarios ||--o{ recargas : "recargas_recargador_id_fkey"
+  usuarios ||--o{ recargas : "recargas_usuario_id_fkey"
+  eventos ||--o{ recargas : "recargas_evento_id_fkey"
+  recargas ||--o{ reportes_recarga : "reportes_recarga_recarga_id_fkey"
+  usuarios ||--o{ reportes_recarga : "reportes_recarga_usuario_id_fkey"
+  usuarios ||--o{ registros_acceso : "registros_acceso_supervisor_id_fkey"
+  entradas ||--o{ registros_acceso : "registros_acceso_entrada_id_fkey"
+  registros_acceso ||--o{ reportes_acceso : "reportes_acceso_registro_acceso_id_fkey"
+  usuarios ||--o{ reportes_acceso : "reportes_acceso_usuario_id_fkey"
+  eventos ||--o{ lotes_qr_fisico : "lotes_qr_fisico_evento_id_fkey"
+  usuarios ||--o{ lotes_qr_fisico : "lotes_qr_fisico_generado_por_fkey"
+  lotes_qr_fisico ||--o{ vinculos_qr_fisico : "vinculos_qr_fisico_lote_id_fkey"
+  usuarios ||--o{ vinculos_qr_fisico : "vinculos_qr_fisico_usuario_id_fkey"
+  usuarios ||--o{ negocios : "negocios_dueno_id_fkey"
+  negocios ||--o{ productos : "productos_negocio_id_fkey"
+  negocios ||--o{ ayudantes : "ayudantes_negocio_id_fkey"
+  entradas ||--o{ vinculos_qr_fisico : "vinculos_qr_fisico_entrada_id_fkey"
+  usuarios ||--o{ intentos_compra_prueba : "intentos_compra_prueba_usuario_id_fkey"
+  registros_acceso ||--o{ auditoria_accesos : "auditoria_accesos_registro_id_fkey"
+  usuarios ||--o{ auditoria_accesos : "auditoria_accesos_actor_id_fkey"
+  negocios ||--o{ negocios_eventos : "negocios_eventos_negocio_id_fkey"
+  eventos ||--o{ negocios_eventos : "negocios_eventos_evento_id_fkey"
+  entradas ||--o{ ventas : "ventas_entrada_id_fkey"
+  usuarios ||--o{ ventas : "ventas_cobrador_id_fkey"
+  usuarios ||--o{ ayudantes_altas_autorizadas : "ayudantes_altas_autorizadas_usuario_id_fkey"
+  usuarios ||--o{ ayudantes_altas_autorizadas : "ayudantes_altas_autorizadas_dueno_id_fkey"
+  eventos ||--o{ devb_conversion : "devb_conversion_evento_id_fkey"
+  eventos ||--o{ devoluciones : "devoluciones_evento_id_fkey"
+  usuarios ||--o{ devb_movimientos : "devb_movimientos_actor_id_fkey"
+  usuarios ||--o{ devb_movimientos : "devb_movimientos_usuario_id_fkey"
+  eventos ||--o{ devb_movimientos : "devb_movimientos_evento_id_fkey"
+  recargas ||--o{ devb_movimientos : "devb_movimientos_recarga_id_fkey"
+  devoluciones ||--o{ devb_movimientos : "devb_movimientos_devolucion_id_fkey"
+  usuarios ||--o{ pagos_entrada_qr : "pagos_entrada_qr_comprador_id_fkey"
+  usuarios ||--o{ pagos_entrada_qr : "pagos_entrada_qr_destino_id_fkey"
+  eventos ||--o{ pagos_entrada_qr : "pagos_entrada_qr_evento_id_fkey"
+  compras ||--o{ pagos_entrada_qr : "pagos_entrada_qr_compra_id_fkey"
+  pagos_entrada_qr ||--o{ pagos_entrada_qr_lineas : "pagos_entrada_qr_lineas_pago_id_fkey"
+  tipos_ticket ||--o{ pagos_entrada_qr_lineas : "pagos_entrada_qr_lineas_ticket_id_fkey"

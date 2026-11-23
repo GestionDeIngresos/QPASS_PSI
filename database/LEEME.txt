@@ -1,0 +1,32 @@
+QPASS - INSTALACION EN UNA REPLICA NUEVA DE SUPABASE
+
+El proyecto publicado ya esta instalado. NO ejecutar estos scripts sobre el.
+El procedimiento completo esta en README.md y docs/Manual_Tecnico_QPass.docx.
+
+1. Crear un proyecto Supabase nuevo, sin usuarios ni tablas de aplicacion.
+2. Ejecutar 01_esquema_actual.sql en SQL Editor como propietario.
+3. Copiar .env.example a .env.demo.local y completar las claves de ESA replica.
+4. Desde la raiz, ejecutar:
+   node database/preparar-ejemplos.cjs .env.demo.local
+5. Ejecutar database/.local/02_datos_ejemplo.sql en el SQL Editor de la replica.
+6. Comprobar 8 usuarios, 13 eventos, 20 productos y 8 ventas iniciales.
+
+01_esquema_actual.sql rechaza esquemas public ya poblados.
+El preparador rechaza el proyecto publicado y Auth/tablas no vacios.
+El archivo .template NO es ejecutable sin sustituir sus parametros.
+Una preparacion parcial deja los UUID creados en database/.local/cuentas-creadas.json:
+revisar y retirar solo esas cuentas/objetos de la replica antes de repetir.
+No borra automaticamente una instalacion existente.
+
+Todos los nombres, eventos y movimientos son ficticios para evaluacion.
+Las fotografias de ambiente son reales; sus fuentes estan en ejemplos/FUENTES.json.
+Los documentos de ejemplo no prueban transferencias bancarias.
+
+Este consolidado sustituye la secuencia de scripts historicos SOLO al instalar
+desde cero. No aplicar despues todas las migraciones anteriores de supabase/.
+No es una copia de contrasenas, sesiones, datos viejos ni hashes de Auth.
+
+Verificacion: reconstruccion de 32 tablas, 91 funciones y 48 politicas en
+PostgreSQL local en memoria; carga de ejemplos con triggers y restricciones.
+La instalacion integral de esta replica en otro proyecto Supabase no se ha
+ejecutado remotamente: requiere su proyecto nuevo y sus credenciales.

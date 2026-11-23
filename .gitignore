@@ -13,6 +13,8 @@
 # testing
 /coverage
 /ARCHIVOS CONTEXTO IA/
+/database/.local/
+/piano_scales.png
 
 # next.js
 /.next/

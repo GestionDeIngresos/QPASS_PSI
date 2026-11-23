@@ -5,6 +5,7 @@ node_modules
 ARCHIVOS CONTEXTO IA
 /scripts
 /docs
+/database
 /supabase
 /pnpm-lock.yaml
 piano_scales.png

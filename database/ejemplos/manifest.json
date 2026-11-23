@@ -1,0 +1,172 @@
+{
+  "objetos": [
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/arte.jpg",
+      "local": "arte.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/concierto.jpg",
+      "local": "concierto.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/congreso.jpg",
+      "local": "congreso.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/cultura.jpg",
+      "local": "cultura.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/deporte.jpg",
+      "local": "deporte.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/electronica.jpg",
+      "local": "electronica.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/festival.jpg",
+      "local": "festival.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/gastronomia.jpg",
+      "local": "gastronomia.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/musica.jpg",
+      "local": "musica.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "eventos",
+      "ruta": "__UUID_ADMIN__/demo-20261123/tecnologia.jpg",
+      "local": "tecnologia.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "accesos",
+      "ruta": "__UUID_SUPERVISOR__/8/acceso-demo.jpg",
+      "local": "cultura.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "devb-evidencias",
+      "ruta": "__UUID_DEVOLUCION__/10/d0000000-0000-4000-8000-000000000600/comprobante.png",
+      "local": "comprobante-demo.png",
+      "mime": "image/png"
+    },
+    {
+      "bucket": "devb-evidencias",
+      "ruta": "__UUID_DEVOLUCION__/10/d0000000-0000-4000-8000-000000000600/foto.jpg",
+      "local": "festival.jpg",
+      "mime": "image/jpeg"
+    },
+    {
+      "bucket": "devoluciones",
+      "ruta": "__UUID_CLIENTE__/10/d0000000-0000-4000-8000-000000000601.png",
+      "local": "qr-devolucion-demo.png",
+      "mime": "image/png"
+    },
+    {
+      "bucket": "devoluciones",
+      "ruta": "__UUID_CLIENTE__/10/d0000000-0000-4000-8000-000000000601-pendiente.png",
+      "local": "qr-devolucion-demo.png",
+      "mime": "image/png"
+    }
+  ],
+  "usuarios": {
+    "admin": "__UUID_ADMIN__",
+    "cliente": "__UUID_CLIENTE__",
+    "organizador": "__UUID_ORGANIZADOR__",
+    "recargador": "__UUID_RECARGADOR__",
+    "supervisor": "__UUID_SUPERVISOR__",
+    "devolucion": "__UUID_DEVOLUCION__",
+    "negocio": "__UUID_NEGOCIO__",
+    "ayudante": "__UUID_AYUDANTE__"
+  },
+  "codigos": {
+    "1": [
+      "QPASS-ENTRADA-0001"
+    ],
+    "2": [
+      "QPASS-ENTRADA-0002"
+    ],
+    "3": [
+      "QPASS-ENTRADA-0003"
+    ],
+    "4": [
+      "QPASS-ENTRADA-0004"
+    ],
+    "5": [
+      "QPASS-ENTRADA-0005"
+    ],
+    "7": [
+      "QPASS-ENTRADA-0006"
+    ],
+    "8": [
+      "QPASS-ENTRADA-0007",
+      "QPASS-ENTRADA-0008",
+      "QPASS-ENTRADA-0009"
+    ],
+    "9": [
+      "QPASS-ENTRADA-0010"
+    ],
+    "10": [
+      "QPASS-ENTRADA-0011"
+    ],
+    "11": [
+      "QPASS-ENTRADA-0012"
+    ]
+  },
+  "tablas": [
+    "asignaciones_staff",
+    "auditoria_accesos",
+    "ayudantes",
+    "ayudantes_altas_autorizadas",
+    "categorias_evento",
+    "compras",
+    "devb_conversion",
+    "devb_movimientos",
+    "devc_parametros",
+    "devoluciones",
+    "entradas",
+    "eventos",
+    "intentos_compra_prueba",
+    "lotes_qr_fisico",
+    "negocios",
+    "negocios_eventos",
+    "pagos_entrada_qr",
+    "pagos_entrada_qr_lineas",
+    "productos",
+    "recargas",
+    "registros_acceso",
+    "reportes_acceso",
+    "reportes_entrada",
+    "reportes_recarga",
+    "saldos_puntos",
+    "solicitudes_devolucion",
+    "solicitudes_organizador",
+    "tipos_ticket",
+    "usuarios",
+    "venta_items",
+    "ventas",
+    "vinculos_qr_fisico"
+  ]
+}
