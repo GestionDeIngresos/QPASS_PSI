@@ -11,6 +11,7 @@ function cargar(archivo, deps = {}, entorno = 'production') {
   const exports = {}
   const codigo = ts.transpileModule(fs.readFileSync(archivo, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText
   vm.runInNewContext(codigo, { exports, process: { env: { NODE_ENV: entorno } }, require(nombre) {
+    if (nombre === '@/components/ui/NumericInput') return cargar('components/ui/NumericInput.tsx', { react: React, 'react/jsx-runtime': jsx })
     if (nombre in deps) return deps[nombre]
     throw new Error(`Importación no simulada: ${nombre}`)
   } }, { filename: archivo })

@@ -75,3 +75,7 @@ body::before {
 input[type="date"] {
   color-scheme: dark;
 }
+
+/* Los textos largos se ajustan al ancho disponible en paneles y tablas. */
+:where(aside nav a, aside nav span) { overflow-wrap: anywhere; white-space: normal; min-width: 0; max-width: 100%; }
+:where(main, main section, main article, main header, h1, h2, h3, p, td, th) { overflow-wrap: anywhere; min-width: 0; }

@@ -75,8 +75,8 @@ export function NegocioNav({ horizontal = false }: { horizontal?: boolean }) {
             key={item.href}
             href={item.href}
             aria-current={actual ? 'page' : undefined}
-            className={`flex items-center gap-3 whitespace-nowrap rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
-              horizontal ? '' : 'w-full'
+            className={`flex items-center gap-3 min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
+              horizontal ? 'shrink-0' : 'w-full'
             } ${
               actual
                 ? 'border-pink bg-pink/10 text-white'

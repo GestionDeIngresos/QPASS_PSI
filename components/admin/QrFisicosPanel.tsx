@@ -1,5 +1,6 @@
 'use client'
 
+import { NumericInput } from '@/components/ui/NumericInput'
 import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { generarLote, vincularManilla } from '@/app/admin/qr-fisicos/actions'
@@ -54,7 +55,7 @@ export function QrFisicosPanel({ eventos, lote }: { eventos: { id: number; titul
       <form onSubmit={crear} className="space-y-4 rounded-2xl border border-border bg-card p-6">
         <h2 className="text-lg font-bold">Generar lote de manillas</h2>
         <label className="block text-sm text-muted">Evento<select className={`${campo} mt-2`} name="evento" required disabled={generando} defaultValue=""><option value="" disabled>Seleccionar evento</option>{eventos.map(ev => <option key={ev.id} value={ev.id}>{ev.titulo}</option>)}</select></label>
-        <label className="block text-sm text-muted">Cantidad<input className={`${campo} mt-2`} type="number" min={1} max={200} required defaultValue={10} name="cantidad" disabled={generando}/></label>
+        <label className="block text-sm text-muted">Cantidad<NumericInput className={`${campo} mt-2`} type="number" min={1} max={200} required defaultValue={10} name="cantidad" disabled={generando}/></label>
         <button className={boton} disabled={generando || eventos.length === 0}>{generando ? 'Generando…' : 'Generar QR'}</button>
         {eventos.length === 0 && <p className="text-sm text-muted">Configura el acceso de un evento como QR Físico para generar sus manillas.</p>}
       </form>

@@ -133,11 +133,11 @@ export function PasoTickets({ datos, cambiar }: PropsPaso) {
             <div className="grid gap-x-4 md:grid-cols-2">
               <Input label="Nombre del ticket" value={t.nombre} maxLength={80} placeholder="Ej. General"
                 onChange={(e) => cambiarTicket(i, { nombre: e.target.value })} />
-              <Input label="Precio (Bs)" type="number" inputMode="decimal" min={0} step="0.01" value={t.precio}
+              <Input label="Precio (Bs)" type="number" inputMode="decimal" min={0} max={100000} step="0.01" value={t.precio}
                 placeholder="0.00" onChange={(e) => cambiarTicket(i, { precio: e.target.value })} />
-              <Input label="Cantidad disponible" type="number" inputMode="numeric" min={0} step={1} value={t.cantidad}
+              <Input label="Cantidad disponible" type="number" inputMode="numeric" min={0} max={1000000} step={1} value={t.cantidad}
                 placeholder="100" onChange={(e) => cambiarTicket(i, { cantidad: e.target.value })} />
-              <Input label="Límite por usuario" type="number" inputMode="numeric" min={1} step={1} value={t.limite}
+              <Input label="Límite por usuario" type="number" inputMode="numeric" min={1} max={100} step={1} value={t.limite}
                 placeholder="1" onChange={(e) => cambiarTicket(i, { limite: e.target.value })} />
             </div>
             <Textarea label="Descripción del ticket" rows={2} value={t.descripcion} maxLength={500}

@@ -1,4 +1,8 @@
-const REDES = ['Instagram', 'TikTok', 'Twitter']
+const REDES = [
+  { nombre: 'Instagram', url: 'https://www.instagram.com/' },
+  { nombre: 'TikTok', url: 'https://www.tiktok.com/' },
+  { nombre: 'Twitter', url: 'https://x.com/' },
+]
 
 export function LandingFooter() {
   return (
@@ -8,9 +12,9 @@ export function LandingFooter() {
           <p className="font-bold text-white">QPass</p>
           <p className="mt-1 text-[12px] text-muted/70">© {new Date().getFullYear()} QPass Inc. Todos los derechos reservados.</p>
         </div>
-        <ul className="flex gap-6 text-xs text-muted">
+        <ul className="flex flex-wrap justify-center gap-6 text-xs text-muted">
           {REDES.map((r) => (
-            <li key={r}>{r}</li>
+            <li key={r.nombre}><a href={r.url} target="_blank" rel="noopener noreferrer" className="transition hover:text-white">{r.nombre}</a></li>
           ))}
         </ul>
         <a href="mailto:hola@qpass.live" className="text-xs font-bold text-cyan">

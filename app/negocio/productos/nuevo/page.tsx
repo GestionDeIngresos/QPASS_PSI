@@ -1,3 +1,4 @@
+import { NumericInput } from '@/components/ui/NumericInput'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -95,7 +96,7 @@ export default async function NuevoProductoPage({
             <label htmlFor="precio" className={LABEL}>
               Precio (puntos) <span className="text-accent">*</span>
             </label>
-            <input
+            <NumericInput
               id="precio"
               name="precio"
               type="number"

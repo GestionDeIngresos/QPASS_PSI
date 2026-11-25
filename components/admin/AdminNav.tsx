@@ -10,8 +10,8 @@ export function AdminNav({ horizontal = false }: { horizontal?: boolean }) {
   return (
     <nav className={horizontal ? 'flex gap-2 overflow-x-auto px-4 py-3' : 'flex flex-col gap-1 px-4 py-4'}>
       {MENU_ADMIN.map((item) => {
-        const base = `whitespace-nowrap rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
-          horizontal ? '' : 'w-full'
+        const base = `min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
+          horizontal ? 'shrink-0' : 'w-full'
         }`
         if (!item.activo) {
           return (

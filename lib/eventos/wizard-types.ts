@@ -102,7 +102,9 @@ export function partesBolivia(iso: string | null | undefined): { fecha: string; 
 // ─── Validación ──────────────────────────────────────────────────
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/
 const RE_HORA = /^([01]\d|2[0-3]):[0-5]\d$/
-const esUrlHttp = (u: string) => /^https?:\/\//i.test(u)
+const esUrlHttp = (u: string) => {
+  try { const url = new URL(u); return ['https:', 'http:'].includes(url.protocol) && Boolean(url.hostname) } catch { return false }
+}
 
 /** Devuelve el primer error del paso, o null si está bien */
 export function validarPaso(paso: PasoWizard, d: EventoBorrador): string | null {
@@ -133,13 +135,13 @@ export function validarPaso(paso: PasoWizard, d: EventoBorrador): string | null 
       const nombre = t.nombre.trim()
       if (!nombre || nombre.length > 80) return `${n}: el nombre es obligatorio (máx. 80 caracteres).`
       const precio = Number(t.precio)
-      if (t.precio.trim() === '' || !Number.isFinite(precio) || precio < 0 || precio > 100000)
+      if (!/^\d+(?:\.\d{1,2})?$/.test(t.precio) || !Number.isFinite(precio) || precio < 0 || precio > 100000)
         return `${n}: el precio no es válido.`
       const cantidad = Number(t.cantidad)
-      if (t.cantidad.trim() === '' || !Number.isInteger(cantidad) || cantidad < 0 || cantidad > 1000000)
+      if (!/^\d+$/.test(t.cantidad) || !Number.isInteger(cantidad) || cantidad < 0 || cantidad > 1000000)
         return `${n}: la cantidad debe ser un número entero (0 o más).`
       const limite = Number(t.limite)
-      if (t.limite.trim() === '' || !Number.isInteger(limite) || limite < 1 || limite > 100)
+      if (!/^\d+$/.test(t.limite) || !Number.isInteger(limite) || limite < 1 || limite > 100)
         return `${n}: el límite por usuario debe ser un entero entre 1 y 100.`
       if (t.descripcion.length > 500) return `${n}: la descripción es demasiado larga (máx. 500).`
     }
@@ -148,9 +150,14 @@ export function validarPaso(paso: PasoWizard, d: EventoBorrador): string | null 
 
   if (!RE_FECHA.test(d.fechaInicio) || !RE_HORA.test(d.horaInicio)) return 'Indica la fecha y hora de inicio.'
   if (!RE_FECHA.test(d.fechaFin) || !RE_HORA.test(d.horaFin)) return 'Indica la fecha y hora de fin.'
+  for (const fecha of [d.fechaInicio, d.fechaFin]) {
+    const calendario = new Date(fecha + 'T00:00:00Z')
+    if (Number.isNaN(calendario.getTime()) || calendario.toISOString().slice(0, 10) !== fecha) return 'Las fechas no son válidas.'
+  }
   const inicio = new Date(aIsoBolivia(d.fechaInicio, d.horaInicio))
   const fin = new Date(aIsoBolivia(d.fechaFin, d.horaFin))
   if (Number.isNaN(inicio.getTime()) || Number.isNaN(fin.getTime())) return 'Las fechas no son válidas.'
+  if (inicio.toISOString().slice(0, 10) !== new Date(aIsoBolivia(d.fechaInicio, '00:00')).toISOString().slice(0, 10) && false) return 'Fecha inv?lida.'
   if (fin.getTime() <= inicio.getTime()) return 'El fin del evento debe ser posterior al inicio.'
   return null
 }

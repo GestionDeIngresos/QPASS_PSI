@@ -1,5 +1,6 @@
 'use client';
 
+import { NumericInput } from '@/components/ui/NumericInput'
 import { useState } from 'react';
 import { actualizarCarrito, negociosPermitidos, productosDelNegocio, precioValido, resumirCarrito, MAX_CANTIDAD_PROVISIONAL, type AccionCarrito, type Carrito, type DatosCatalogo } from '@/lib/ayudante/carrito';
 
@@ -74,7 +75,7 @@ export function CatalogoCarrito({ datos, onCambio }: { datos: DatosCatalogo; onC
         {!resumen.ok ? <p role="alert" className="text-sm text-accent">{errores[resumen.error]} Vacía el carrito para empezar de nuevo.</p> : resumen.lineas.length === 0 ? <p className="text-sm text-muted">Tu carrito está vacío.</p> : <ul className="space-y-4">
           {resumen.lineas.map(l => <li key={l.producto.id} className="space-y-3 border-b border-border pb-4">
             <div className="flex items-start justify-between gap-3"><p className="min-w-0 break-words font-semibold">{l.producto.nombre}</p><button type="button" onClick={() => aplicar({ tipo: 'eliminar', productoId: l.producto.id })} aria-label={`Eliminar ${l.producto.nombre}`} className="shrink-0 text-xs font-semibold text-accent">Eliminar</button></div>
-            <div className="flex flex-wrap items-center justify-between gap-3"><label className="text-xs text-muted">Cantidad<input aria-label={`Cantidad de ${l.producto.nombre}`} type="number" min={1} max={MAX_CANTIDAD_PROVISIONAL} step={1} value={l.cantidad}
+            <div className="flex flex-wrap items-center justify-between gap-3"><label className="text-xs text-muted">Cantidad<NumericInput aria-label={`Cantidad de ${l.producto.nombre}`} type="number" min={1} max={MAX_CANTIDAD_PROVISIONAL} step={1} value={l.cantidad}
               onChange={e => aplicar({ tipo: 'cantidad', productoId: l.producto.id, cantidad: e.target.value === '' ? NaN : Number(e.target.value) })} className="ml-2 w-20 rounded-lg border border-border bg-bg p-2 text-sm text-white" /></label>
               <span className="break-all text-sm text-cyan">{l.subtotal} puntos</span></div>
           </li>)}

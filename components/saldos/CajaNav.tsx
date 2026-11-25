@@ -25,7 +25,7 @@ export function CajaNav({ rol, horizontal = false }: { rol: RolCaja; horizontal?
           key={e.href}
           href={e.href}
           aria-current={ruta === e.href ? 'page' : undefined}
-          className={`whitespace-nowrap rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${ruta === e.href ? 'border-pink bg-pink/10 text-white' : 'border-transparent text-muted hover:bg-white/5 hover:text-white'}`}
+          className={`min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${ruta === e.href ? 'border-pink bg-pink/10 text-white' : 'border-transparent text-muted hover:bg-white/5 hover:text-white'}`}
         >
           {e.texto}
         </Link>
