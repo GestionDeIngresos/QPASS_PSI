@@ -10,7 +10,36 @@ const RUTAS_SOLO_INVITADOS = ['/login', '/register']
 const coincide = (ruta: string, base: string) => ruta === base || ruta.startsWith(base + '/')
 
 export async function middleware(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request })
+  // Next.js extrae este nonce del encabezado de petición para sus scripts.
+  // Las vistas usan sesión/cookies y se renderizan dinámicamente.
+  const nonce = btoa(crypto.randomUUID())
+  const origen = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin
+  const desarrollo = process.env.NODE_ENV === 'development'
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${desarrollo ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    `connect-src 'self' ${origen} ${origen.replace(/^http/, 'ws')}${desarrollo ? ' ws: http://localhost:*' : ''}`,
+    "media-src 'self' blob: data:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "frame-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(!desarrollo && request.nextUrl.protocol === 'https:' ? ['upgrade-insecure-requests'] : []),
+  ].join('; ')
+  const continuar = () => {
+    const headers = new Headers(request.headers)
+    headers.set('x-nonce', nonce)
+    headers.set('Content-Security-Policy', csp)
+    const response = NextResponse.next({ request: { headers } })
+    response.headers.set('Content-Security-Policy', csp)
+    return response
+  }
+  let supabaseResponse = continuar()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,7 +51,7 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request })
+          supabaseResponse = continuar()
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           )
@@ -48,6 +77,7 @@ export async function middleware(request: NextRequest) {
     url.search = ''
     if (next) url.searchParams.set('next', next)
     const respuesta = NextResponse.redirect(url)
+    respuesta.headers.set('Content-Security-Policy', csp)
     respuesta.headers.set('Cache-Control', 'private, no-store')
     supabaseResponse.cookies.getAll().forEach((c) => respuesta.cookies.set(c))
     return respuesta
