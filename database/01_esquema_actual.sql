@@ -1428,7 +1428,7 @@ begin
  end loop;
  cargos:=round(subtotal*0.07,2);
  if subtotal>0 then
-   inicio:=least(inicio,'2026-11-25 00:00:00-04'::timestamptz);
+   inicio:=least(inicio,'2026-12-31 00:00:00-04'::timestamptz);
    if inicio<=now() then raise exception 'QR_VENCIDO'; end if;
  end if;
  insert into public.pagos_entrada_qr(id,comprador_id,destino_id,evento_id,seleccion,subtotal,cargos,total,vence_en)
