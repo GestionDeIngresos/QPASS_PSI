@@ -1489,7 +1489,7 @@ begin
     or p_ruta!~('^'||p_comprador::text||'/'||p_pago::text||'/'||p_sha256||'\.(png|jpg|webp|pdf)$')
     or not exists(select 1 from storage.objects where bucket_id='comprobantes-pago' and name=p_ruta)
      then raise exception 'COMPROBANTE_NO_VALIDO'; end if;
-   if exists(select 1 from public.pagos_entrada_qr where estado='confirmado' and (comprobante_sha256=p_sha256 or (p_referencia is not null and referencia=p_referencia))) then raise exception 'COMPROBANTE_REUTILIZADO'; end if;
+   -- El adjunto no se interpreta como prueba bancaria unica.
  end if;
  update public.pagos_entrada_qr set estado='confirmando' where id=p.id;
  -- Su propia reserva deja de contarse en el trigger de cupo dentro de esta transacción.
@@ -3633,7 +3633,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS pagos_entrada_qr_pkey ON public.pagos_entrada_
 
 CREATE UNIQUE INDEX IF NOT EXISTS pagos_entrada_qr_compra_id_key ON public.pagos_entrada_qr USING btree (compra_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS pagos_qr_hash_unico ON public.pagos_entrada_qr USING btree (comprobante_sha256) WHERE (estado = 'confirmado'::text);
 
 CREATE UNIQUE INDEX IF NOT EXISTS pagos_qr_referencia_unica ON public.pagos_entrada_qr USING btree (referencia) WHERE ((estado = 'confirmado'::text) AND (referencia IS NOT NULL));
 

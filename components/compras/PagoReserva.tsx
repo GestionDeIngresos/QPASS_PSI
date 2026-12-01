@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { cancelarCompra, confirmarCompra } from '@/lib/pagos/actions'
-import { CUENTA_QR, MAX_COMPROBANTE } from '@/lib/pagos/config'
+import { MAX_COMPROBANTE } from '@/lib/pagos/config'
 import type { PagoEntrada } from '@/lib/pagos/types'
 import { formatearPrecio } from '@/lib/eventos/format'
 import { Button } from '@/components/ui/Button'
@@ -79,15 +79,15 @@ export function PagoReserva({ pago, claveIntento, onCambiar }: { pago: PagoEntra
         <div className="rounded-2xl bg-white p-3 text-center">
           {/* La imagen original conserva el QR bancario, sin regenerarlo ni recortarlo. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/api/pagos/qr" alt={`QR bancario de ${CUENTA_QR.titular}`} className="mx-auto h-auto w-full" onError={() => setSinQr(true)} />
+          <img src="/api/pagos/qr" alt="QR bancario de pago" className="mx-auto h-auto w-full" onError={() => setSinQr(true)} />
           {sinQr && <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar el QR. No realices ningún pago.</p>}
           {!sinQr && <a href="/api/pagos/qr" download="qr-pago-qpass.jpeg" className="mt-2 inline-block rounded-lg px-3 py-2 text-sm font-bold text-[#C0005C] underline">Guardar QR para pagar desde este celular</a>}
         </div>
         <div className="space-y-4 text-sm text-muted">
           <p>1. Escanea el QR con tu aplicación bancaria e ingresa exactamente <strong className="text-white">{formatearPrecio(Number(pago.total))}</strong>. El QR no fija el monto.</p>
-          <p>2. Confirma que el destinatario sea <strong className="text-white">{CUENTA_QR.titular}</strong>, cuenta {CUENTA_QR.cuenta} del {CUENTA_QR.banco}.</p>
-          <p>3. Guarda el comprobante completo y adjúntalo aquí. Debe mostrar el destinatario y el monto en bolivianos.</p>
-          <p className="rounded-xl border border-border bg-bg p-3 text-xs">Se comprobarán los datos del documento. Esta lectura no constituye una confirmación del banco. No hay devolución automática por pagos equivocados.</p>
+          <p>2. Revisa los datos del destinatario en tu aplicación bancaria antes de confirmar.</p>
+          <p>3. Guarda el comprobante y adjúntalo aquí para obtener tus entradas.</p>
+          <p className="rounded-xl border border-border bg-bg p-3 text-xs">El comprobante se guarda como respaldo. No se verifican automáticamente el destinatario, el monto ni la transferencia bancaria.</p>
         </div>
       </div>}
       <form onSubmit={enviar} className="mt-6 space-y-4">
@@ -104,9 +104,9 @@ export function PagoReserva({ pago, claveIntento, onCambiar }: { pago: PagoEntra
           <p className="mt-2 text-xs text-muted">JPG, PNG, WEBP o PDF · Hasta 5 MB y 3 páginas.</p>
         </div>}
         {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 p-4 text-sm text-red-400">{error}</p>}
-        {pendiente && <p role="status" className="text-sm text-cyan">Procesando… La lectura puede tardar unos segundos. No cierres esta pantalla ni vuelvas a pagar.</p>}
-        <Button type="submit" disabled={pendiente || vencido || (!gratuito && (!archivo || sinQr))}>{pendiente ? 'Procesando…' : gratuito ? 'Confirmar entradas gratuitas' : 'Validar comprobante y obtener entradas'}</Button>
-        <p className="text-xs text-muted">Si ya pagaste y la reserva venció o el comprobante no se puede leer, consérvalo y contacta al administrador. No repitas el pago.</p>
+        {pendiente && <p role="status" className="text-sm text-cyan">Guardando tu compra… No cierres esta pantalla ni vuelvas a pagar.</p>}
+        <Button type="submit" disabled={pendiente || vencido || (!gratuito && (!archivo || sinQr))}>{pendiente ? 'Procesando…' : gratuito ? 'Confirmar entradas gratuitas' : 'Confirmar compra y obtener entradas'}</Button>
+        <p className="text-xs text-muted">Si ya pagaste y la reserva venció o no pudiste adjuntar el comprobante, consérvalo y contacta al administrador. No repitas el pago.</p>
         <button type="button" disabled={pendiente} onClick={cambiar} className="text-sm text-accent underline disabled:opacity-50">{vencido ? 'Empezar otra reserva (solo si no pagué)' : 'Cambiar selección (solo si todavía no pagué)'}</button>
       </form>
     </section>

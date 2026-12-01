@@ -1,5 +1,4 @@
 export const CUENTA_QR = {
-  titular: 'Alan Gael Herbas Robles',
   banco: 'BCP',
   cuenta: '201-52364078-3-89',
   // Sincronizar tambien el limite de preparar_pago_entrada_qr mediante una migracion.

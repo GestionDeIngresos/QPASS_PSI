@@ -5,8 +5,7 @@ import { obtenerSesionActual } from '@/lib/auth/sesion'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { CompraInput } from '@/lib/compras/types'
 import type { PagoEntrada, RespuestaPago } from './types'
-import { leerComprobante } from './lectura'
-import { validarTextoComprobante } from './comprobante'
+import { validarArchivoComprobante } from './archivo'
 import { qrVigente } from './config'
 
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v)
@@ -76,7 +75,7 @@ export async function confirmarCompra(form: FormData): Promise<RespuestaPago> {
     if (pago.estado === 'confirmado') return { ok: true, pago }
     if (pago.estado !== 'pendiente' || Date.parse(pago.venceEn) <= Date.now()) return errorRpc({ message: 'RESERVA_VENCIDA' })
     if (Number(pago.total) > 0 && !qrVigente()) return errorRpc({ message: 'QR_VENCIDO' })
-    let sha: string | null = null, ruta: string | null = null, referencia: string | null = null
+    let sha: string | null = null, ruta: string | null = null
     const admin = createAdminClient()
     if (Number(pago.total) > 0) {
       let archivo = form.get('comprobante')
@@ -85,23 +84,21 @@ export async function confirmarCompra(form: FormData): Promise<RespuestaPago> {
         archivo = await recuperarArchivoPrivado(form, s.supabase, 'comprobantes-pago', `${s.user.id}/${id}/`)
       }
       if (!(archivo instanceof File)) return fallo('Adjunta el comprobante del banco como imagen o PDF.')
-      const lectura = await leerComprobante(archivo)
-      const validacion = validarTextoComprobante(lectura.texto, Number(pago.total))
-      if (!validacion.ok) return validacion
-      sha = lectura.sha256; referencia = validacion.referencia
+      const lectura = await validarArchivoComprobante(archivo)
+      sha = lectura.sha256
       ruta = `${s.user.id}/${id}/${sha}.${lectura.extension}`
       if (form.get('archivoRuta') && form.get('archivoRuta') !== ruta) return fallo('El formato del comprobante no coincide con el archivo adjunto.')
       const { error: subir } = form.get('archivoRuta') ? { error: null } : await admin.storage.from('comprobantes-pago').upload(ruta, lectura.bytes, { contentType: lectura.mime, upsert: false })
       if (subir && !('statusCode' in subir && String(subir.statusCode) === '409')) return fallo('No pudimos guardar el comprobante. Conserva el archivo y vuelve a enviarlo; no vuelvas a pagar.')
     }
     const { data: confirmado, error: confirmar } = await admin.rpc('confirmar_pago_entrada_qr', {
-      p_pago: id, p_comprador: s.user.id, p_sha256: sha, p_ruta: ruta, p_referencia: referencia,
+      p_pago: id, p_comprador: s.user.id, p_sha256: sha, p_ruta: ruta, p_referencia: null,
     })
     if (confirmar) return errorRpc(confirmar)
     for (const ruta of ['/eventos', '/mis-compras', '/compra']) revalidatePath(ruta, 'layout')
     return { ok: true, pago: confirmado as PagoEntrada }
   } catch (e) {
-    if (e instanceof Error && /^(Adjunta|Usa |Hay otros|No pudimos leer)/.test(e.message)) return fallo(e.message)
+    if (e instanceof Error && /^(Adjunta|Usa |No pudimos abrir)/.test(e.message)) return fallo(e.message)
     return fallo('No se conoce el resultado. Reenvía el mismo comprobante para recuperar tu compra. No vuelvas a pagar.')
   }
 }
