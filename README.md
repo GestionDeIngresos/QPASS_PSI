@@ -14,8 +14,6 @@ Cesar Antonio Aliaga Luizaga — Git Master.
 
 Jhonatan Antonio Aguilar Zambrana — QA.
 
-Estas son responsabilidades del equipo de desarrollo y no equivalen a los permisos de las cuentas del sistema.
-
 ## Introducción:
 
 Este manual describe la estructura, instalación, operación técnica y mantenimiento de QPass. La aplicación integra autenticación, venta de entradas, identificación mediante QR, control de acceso y gestión de puntos en eventos. Está orientado al equipo de desarrollo y a la evaluación académica.
@@ -34,9 +32,7 @@ Pagos y devoluciones: la compra por QR exige adjuntar una imagen o PDF válido c
 
 ## Link al Video ilustrativo en YouTube (de 2 a 5 minutos máximo)
 
-Video ilustrativo: VIDEO_DEMOSTRACION_QPASS.mp4, guardado en la carpeta local de contexto para su publicación por el equipo. [PENDIENTE: enlace público de YouTube].
-
-Video MP4 de 4 minutos y 28 segundos, resolución 1600 × 900, con rótulos explicativos en español y sin narración. El recorrido muestra inicio de sesión y los ocho roles; incluye una entrada gratuita, una recarga de un punto de demostración y una venta de cinco puntos. No constituye una grabación de aceptación exhaustiva de las 63 historias de usuario ni una prueba de transferencia bancaria. El archivo y su guía de escenas se entregan separados del repositorio.
+[Ver el video ilustrativo de QPass en YouTube](https://www.youtube.com/watch?v=qJH0HOcrAHw).
 
 ## Listado de los Requisitos Funcionales del Sistema
 
@@ -294,10 +290,6 @@ Supabase mantiene PostgreSQL, Auth y Storage. Hay cinco buckets: eventos (públi
 
 La API de negocio se implementa mediante Server Actions autenticadas y funciones RPC PostgreSQL. /api/pagos/qr devuelve la imagen bancaria solo al cliente activo y verifica su vigencia. Supabase Data API/RPC y Storage se consumen con el SDK oficial; Auth verifica correo/contraseña y emite sesiones. No se despliega una API Express adicional.
 
-## Otros (firebase, etc.)
-
-Firebase no se utiliza. Supabase envía los correos de recuperación de contraseña. La solicitud de cuenta de organizador abre el programa de correo mediante un enlace a admin@qpass.app. PDF.js, canvas y sharp son bibliotecas ejecutadas por la aplicación.
-
 ## Listado DETALLADO paso a paso de la puesta en marcha en hosting, tanto para el sitio Web, API, B.D., etc.etc. (incluir scripts BD, Credenciales de acceso server, root BD, Admin, users clientes etc.)
 
 A. INSTALACIÓN DE UNA RÉPLICA DE BASE DE DATOS
@@ -468,9 +460,7 @@ Supabase JavaScript 2.117.2 y SSR 0.12.7; @zxing/browser para lectura QR; qrcode
 
 ## Bibliografía
 
-Equipo QPass. Gestión de Ingresos — BACKLOG, documento de planificación de los sprints, versión disponible al 23/11/2026.
-
-Equipo QPass. Mockup QPass — Vista de computadora.svg, referencia visual del proyecto.
+Figma. [Mockup de referencia de QPass](https://www.figma.com/design/GZcc2h1CwC5NVlF3eFQPKU/QPass?node-id=0-1).
 
 Vercel. Next.js: documentación de App Router y despliegue, v16.4.6. Consulta: 23/11/2026. https://nextjs.org/docs/app
 
