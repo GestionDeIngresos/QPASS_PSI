@@ -322,6 +322,17 @@ export function Caja({
           Revisar {rol === 'recargador' ? 'recarga' : 'devolución'}
         </button>
       )}
+      {!intento && !pendiente && (
+        <p className="text-sm text-muted" role="status">
+          {!tasa
+            ? 'No se pudo cargar la conversión del evento. Actualiza la página; si continúa, contacta al administrador.'
+            : !persona
+              ? 'Identifica al cliente con su QR y consulta su saldo antes de continuar.'
+              : !importeValido(importe)
+                ? 'Ingresa un importe mayor que cero, con un máximo de dos decimales.'
+                : 'Datos listos. Puedes revisar la operación.'}
+        </p>
+      )}
       {intento && (
         <div className="space-y-4 rounded-xl border border-cyan/40 p-4">
           <p className="font-bold">

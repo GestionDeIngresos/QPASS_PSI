@@ -695,7 +695,7 @@ alter table public."ayudantes_altas_autorizadas" add constraint "ayudantes_altas
 
 alter table public."ayudantes_altas_autorizadas" add constraint "ayudantes_altas_autorizadas_dueno_id_fkey" FOREIGN KEY (dueno_id) REFERENCES usuarios(id) ON DELETE CASCADE;
 
-alter table public."devb_conversion" add constraint "devb_conversion_evento_id_fkey" FOREIGN KEY (evento_id) REFERENCES eventos(id);
+alter table public."devb_conversion" add constraint "devb_conversion_evento_id_fkey" FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE CASCADE;
 
 alter table public."devoluciones" add constraint "devoluciones_evento_id_fkey" FOREIGN KEY (evento_id) REFERENCES eventos(id);
 
@@ -5452,5 +5452,23 @@ where a.activo
 on conflict(negocio_id,evento_id) do update set activo=true
 where negocios_eventos.activo is distinct from true;
 
+
+create or replace function public.qpass_conversion_nuevo_evento()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo)
+  values(new.id,1,'Equivalencia estandar de QPass: 1 Bs por punto.')
+  on conflict(evento_id) do nothing;
+  return new;
+end $$;
+revoke all on function public.qpass_conversion_nuevo_evento() from public,anon,authenticated,service_role;
+
+drop trigger if exists qpass_conversion_nuevo_evento on public.eventos;
+create trigger qpass_conversion_nuevo_evento after insert on public.eventos
+for each row execute function public.qpass_conversion_nuevo_evento();
+
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo)
+select id,1,'Equivalencia estandar de QPass: 1 Bs por punto.' from public.eventos
+on conflict(evento_id) do nothing;
 
 commit;

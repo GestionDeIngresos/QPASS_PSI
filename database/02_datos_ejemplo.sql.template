@@ -48,7 +48,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(1,1,'General','Acceso general al evento.',45,300,5),(2,1,'Preferente','Zona preferente con cupos limitados.',70,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(1,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(1,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',1,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -56,7 +56,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(3,2,'General','Acceso general al evento.',70,300,5),(4,2,'Preferente','Zona preferente con cupos limitados.',95,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(2,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(2,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',2,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -64,7 +64,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(5,3,'General','Acceso general al evento.',20,300,5),(6,3,'Preferente','Zona preferente con cupos limitados.',45,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(3,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(3,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',3,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -72,7 +72,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(7,4,'General','Acceso general al evento.',35,300,5),(8,4,'Preferente','Zona preferente con cupos limitados.',60,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(4,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(4,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',4,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -80,7 +80,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(9,5,'General','Acceso general al evento.',15,300,5),(10,5,'Preferente','Zona preferente con cupos limitados.',40,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(5,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(5,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',5,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -88,7 +88,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(11,6,'General','Acceso general al evento.',0,300,5),(12,6,'Preferente','Zona preferente con cupos limitados.',15,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(6,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(6,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',6,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -96,7 +96,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(13,7,'General','Acceso general al evento.',55,300,5),(14,7,'Preferente','Zona preferente con cupos limitados.',80,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(7,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(7,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',7,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -104,7 +104,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(15,8,'General','Acceso general al evento.',25,300,5),(16,8,'Preferente','Zona preferente con cupos limitados.',50,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(8,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(8,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',8,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -112,7 +112,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(17,9,'General','Acceso general al evento.',30,300,5),(18,9,'Preferente','Zona preferente con cupos limitados.',55,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(9,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(9,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',9,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -120,7 +120,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(19,10,'General','Acceso general al evento.',20,300,5),(20,10,'Preferente','Zona preferente con cupos limitados.',45,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(10,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(10,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',10,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -128,7 +128,7 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(21,11,'General','Acceso general al evento.',40,300,5),(22,11,'Preferente','Zona preferente con cupos limitados.',65,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(11,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(11,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,solicitado_en,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',11,'aprobada',now()-interval '10 days',now()-interval '9 days','__UUID_ADMIN__');
 
@@ -136,13 +136,13 @@ insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,fot
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(23,12,'General','Acceso general al evento.',60,300,5),(24,12,'Preferente','Zona preferente con cupos limitados.',85,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(12,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(12,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.eventos(id,organizador_id,categoria_id,titulo,descripcion,foto_url,ubicacion,fecha_evento,fecha_fin,tipo_acceso,estado,destacado_carrusel,visible_landing) values(13,'__UUID_ORGANIZADOR__',5,'Laboratorio Creativo del Valle','Propuesta en preparación con talleres artísticos. Se conserva como solicitud rechazada para mostrar los distintos estados de revisión. Información ficticia para demostración académica; fotografía de ambiente ilustrativa.','__SUPABASE_URL__/storage/v1/object/public/eventos/__UUID_ADMIN__/demo-20261123/arte.jpg','Cochabamba · Taller Patio Abierto',date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '28 days 18 hours',(date_trunc('day',now() at time zone 'America/La_Paz') at time zone 'America/La_Paz'+interval '28 days 18 hours')+interval '6 hours','qr_digital','borrador',false,true);
 
 insert into public.tipos_ticket(id,evento_id,nombre,descripcion,precio,cantidad_disponible,limite_por_usuario) values(25,13,'General','Acceso general al evento.',10,300,5),(26,13,'Preferente','Zona preferente con cupos limitados.',35,80,3);
 
-insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(13,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.');
+insert into public.devb_conversion(evento_id,bs_por_punto,acuerdo) values(13,1,'Entorno de demostración: equivalencia aprobada de 1 Bs por 1 punto. Sin liquidación bancaria.') on conflict(evento_id) do nothing;
 
 insert into public.solicitudes_organizador(usuario_id,evento_id,estado,revisado_en,revisado_por) values('__UUID_ORGANIZADOR__',12,'en_revision',null,null),('__UUID_ORGANIZADOR__',13,'rechazada',now(),'__UUID_ADMIN__');
 
