@@ -55,7 +55,7 @@ export default async function ProductosPage({
 
   if (lista.length === 0) {
     return (
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-none">
         <h1 className="mb-6 text-3xl font-extrabold text-white">Productos</h1>
         <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
           <p className="font-semibold text-white">Todavía no tienes negocios registrados.</p>
@@ -97,7 +97,7 @@ export default async function ProductosPage({
   const productosList = productos ?? []
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div className="mx-auto w-full max-w-none">
       <h1 className="mb-6 text-3xl font-extrabold text-white">Productos</h1>
 
       {/* Selector de negocio + filtros en una sola forma */}
@@ -170,7 +170,7 @@ export default async function ProductosPage({
         <section className="rounded-2xl border border-border bg-card p-4 shadow-[0_0_40px_rgba(157,0,255,0.08)] md:p-6">
           {/* Escritorio: tabla */}
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
+            <table className="qpass-table w-full text-left text-sm">
               <thead className="text-[12px] uppercase tracking-wide text-muted">
                 <tr className="border-b border-border">
                   <th className="px-3 py-3 font-semibold">Nombre</th>
@@ -184,7 +184,7 @@ export default async function ProductosPage({
                 {productosList.map((p) => (
                   <tr key={p.id} className="border-b border-border/60 last:border-0">
                     <td className="px-3 py-3 font-semibold text-white">{p.nombre}</td>
-                    <td className="max-w-56 truncate px-3 py-3 text-muted">{p.descripcion || '—'}</td>
+                    <td className="qpass-table-text px-3 py-3 text-muted">{p.descripcion || '—'}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-white">
                       {Number(p.precio).toFixed(2)} pts
                     </td>

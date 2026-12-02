@@ -347,7 +347,7 @@ export function DevolucionesCliente({
 
           {/* Escritorio: tabla */}
           <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card shadow-[0_0_40px_rgba(157,0,255,0.06)] md:block">
-            <table className="w-full text-left text-sm">
+            <table className="qpass-table w-full text-left text-sm">
               <thead className="text-[12px] uppercase tracking-wide text-muted">
                 <tr className="border-b border-border">
                   <th className="px-4 py-3 font-semibold">Evento</th>
@@ -362,7 +362,7 @@ export function DevolucionesCliente({
                   const badge = BADGE_SOLICITUD[s.estado]
                   return (
                     <tr key={s.id} className="border-b border-border/60 last:border-0">
-                      <td className="max-w-48 truncate px-4 py-3 font-semibold text-white">
+                      <td className="qpass-table-text px-4 py-3 font-semibold text-white">
                         {s.evento}
                       </td>
                       <td className="px-4 py-3 text-white">{s.monto} pts.</td>

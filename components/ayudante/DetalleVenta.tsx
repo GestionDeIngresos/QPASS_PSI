@@ -8,7 +8,7 @@ export function DetalleVenta({ venta, comprobante = false }: { venta: VentaAutor
     <dl className="grid gap-4 text-sm sm:grid-cols-2">
       {[['ID de venta', venta.id], ['Referencia', venta.referencia], ['Fecha y hora · Bolivia', formatearFechaVenta(venta.fecha)], ['Negocio', venta.negocioNombreHistorico]].map(([titulo, valor]) => <div key={titulo}><dt className="text-xs text-muted">{titulo}</dt><dd className="mt-1 break-words font-semibold">{valor}</dd></div>)}
     </dl>
-    <div className="overflow-x-auto"><table className="w-full text-left text-sm"><caption className="pb-3 text-left text-muted">Productos registrados en la venta</caption>
+    <div className="overflow-x-auto"><table className="qpass-table w-full text-left text-sm"><caption className="pb-3 text-left text-muted">Productos registrados en la venta</caption>
       <thead className="border-y border-border text-xs text-muted"><tr>{['Producto', 'Cantidad', 'Precio unitario histórico', 'Subtotal en puntos'].map(t => <th key={t} scope="col" className="px-3 py-3">{t}</th>)}</tr></thead>
       <tbody>{venta.items.map((item, i) => <tr key={`${item.productoId}:${i}`} className="border-b border-border"><td className="max-w-72 break-words px-3 py-4">{item.nombreHistorico}</td><td className="px-3 py-4">{item.cantidad}</td><td className="break-all px-3 py-4">{item.precioUnitarioHistorico}</td><td className="break-all px-3 py-4">{item.subtotal}</td></tr>)}</tbody>
     </table></div>

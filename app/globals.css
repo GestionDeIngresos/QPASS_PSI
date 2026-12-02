@@ -79,3 +79,25 @@ input[type="date"] {
 /* Los textos largos se ajustan al ancho disponible en paneles y tablas. */
 :where(aside nav a, aside nav span) { overflow-wrap: anywhere; white-space: normal; min-width: 0; max-width: 100%; }
 :where(main, main section, main article, main header, h1, h2, h3, p, td, th) { overflow-wrap: anywhere; min-width: 0; }
+
+/* Tablas: reservar espacio para las acciones y desplazar solo su contenedor. */
+.qpass-table { width: 100%; min-width: 48rem; table-layout: auto; }
+.qpass-table-users { min-width: 68rem; }
+.qpass-table :is(td, th) { overflow-wrap: normal; word-break: normal; }
+.qpass-table th { white-space: nowrap; }
+.qpass-table :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.qpass-table td > form { min-width: max-content; }
+.qpass-table .qpass-table-text {
+  min-width: 12rem;
+  max-width: 28rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

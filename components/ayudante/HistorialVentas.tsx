@@ -21,7 +21,7 @@ export function HistorialVentas({ lectura, filtros, error }: { lectura: LecturaH
     </form>
     <p className="text-xs text-muted">Las fechas incluyen el día seleccionado según America/La_Paz.</p>
     {!disponible && <p role="status" className="text-sm text-muted">El historial de ventas todavía no está disponible.</p>}
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card"><table className="w-full text-left text-sm"><caption className="p-5 text-left text-muted">Ventas confirmadas · hora de Bolivia</caption>
+    <div className="overflow-x-auto rounded-2xl border border-border bg-card"><table className="qpass-table w-full text-left text-sm"><caption className="p-5 text-left text-muted">Ventas confirmadas · hora de Bolivia</caption>
       <thead className="border-y border-border text-muted"><tr>{['Fecha', 'Referencia', 'Negocio', 'Total en puntos', 'Consulta'].map(t => <th key={t} scope="col" className="px-4 py-3">{t}</th>)}</tr></thead>
       <tbody>{disponible && lectura.ventas.length ? lectura.ventas.map(v => <tr key={v.id} className="border-b border-border"><td className="whitespace-nowrap px-4 py-4">{formatearFechaVenta(v.fecha)}</td><td className="break-all px-4 py-4">{v.referencia}</td><td className="max-w-64 break-words px-4 py-4">{v.negocioNombreHistorico}</td><td className="break-all px-4 py-4">{v.total}</td>
         <td className="px-4 py-4"><div className="flex flex-wrap gap-3 font-semibold text-accent"><Link href={`/ayudante/ventas/${encodeURIComponent(v.id)}`} className="hover:underline">Ver detalle</Link><Link href={`/ayudante/ventas/${encodeURIComponent(v.id)}/comprobante`} className="hover:underline">Comprobante</Link></div></td>

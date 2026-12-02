@@ -73,7 +73,7 @@ export default async function CategoriasPage({
   const mostrarNueva = un(p.nuevo) === '1'
 
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="mx-auto w-full max-w-none">
       <h1 className="mb-6 text-3xl font-extrabold text-white">Gestión de Categorías</h1>
 
       <Form action="/admin/categorias" className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3">
@@ -110,7 +110,7 @@ export default async function CategoriasPage({
             {q || estado !== 'todos' ? 'No hay categorías que coincidan.' : 'Todavía no hay categorías. Crea la primera.'}
           </p>
         ) : (
-          <table className="w-full min-w-[40rem] text-left text-sm">
+          <table className="qpass-table w-full min-w-[40rem] text-left text-sm">
             <thead>
               <tr className="text-[12px] uppercase tracking-wide text-muted/70">
                 <th className="px-3 py-3 font-bold">Nombre</th>

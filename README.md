@@ -1,8 +1,8 @@
 # Manual Técnico de QPass
 
-QPass — Gestión de ingresos y accesos a eventos. Manual técnico. Fecha de corte: 23/11/2026.
+QPass — Gestión de ingresos y accesos a eventos. Manual técnico. Actualizado: 02/12/2026.
 
-Documento de entrega del sistema publicado en https://qpass-psi.vercel.app. Copia editable: docs/Manual_Tecnico_QPass.docx. El contenido del manual se incorpora al README del repositorio. Código de aplicación integrado en Main: commit 07bcd9b. El enlace público del video se añadirá cuando el equipo lo publique en YouTube.
+Documento técnico basado en el informe del proyecto y actualizado con las correcciones integradas en Main. Sitio publicado: [QPass](https://qpass-psi.vercel.app). Manual técnico: [Word](docs/Manual_Tecnico_QPass.docx). Manual de usuario: [Word](docs/Manual_Usuario_QPass.docx) · [PDF](docs/Manual_Usuario_QPass.pdf).
 
 ## Integrantes - Roles
 
@@ -20,7 +20,7 @@ Estas son responsabilidades del equipo de desarrollo y no equivalen a los permis
 
 Este manual describe la estructura, instalación, operación técnica y mantenimiento de QPass. La aplicación integra autenticación, venta de entradas, identificación mediante QR, control de acceso y gestión de puntos en eventos. Está orientado al equipo de desarrollo y a la evaluación académica.
 
-La entrega utiliza un sitio web desplegado y servicios administrados; el usuario final accede mediante navegador. Las pruebas automáticas realizadas se distinguen del ensayo manual integral de la defensa, aún pendiente por decisión del equipo.
+La aplicación está publicada en Vercel y utiliza Supabase para autenticación, base de datos y archivos. El acceso se realiza desde un navegador con conexión a internet.
 
 ## Descripción / objetivo del proyecto:
 
@@ -30,7 +30,7 @@ Objetivos específicos: publicar y clasificar eventos; emitir entradas digitales
 
 Alcance actual: ocho roles operativos. Solo cliente compra entradas y consulta Mis Compras. Organizador solicita y administra sus eventos. Admin configura usuarios y eventos. Recargador, supervisor, devolución, negocio y ayudante operan en sus paneles y dentro de las asignaciones autorizadas.
 
-Límites de la demostración: la validación de un comprobante de pago compara información del documento con el destinatario y el importe esperado; no consulta una API bancaria ni confirma la liquidación. Las devoluciones registran operaciones y evidencias; no ejecutan transferencias automáticas. No se usan fotos de perfil ni identificación pública de propietarios por QR.
+Pagos y devoluciones: la compra por QR exige adjuntar una imagen o PDF válido como comprobante. El archivo se almacena como respaldo, sin reconocimiento de nombre o importe y sin consulta bancaria. Las devoluciones registran puntos y evidencias; no ejecutan transferencias automáticas. El organizador puede identificar al propietario de un QR de sus propios eventos. No se utilizan fotos de perfil.
 
 ## Link al Video ilustrativo en YouTube (de 2 a 5 minutos máximo)
 
@@ -178,7 +178,7 @@ Interacción principal: navegador → servidor Next.js → Supabase Auth y API/R
 
 Patrones utilizados: separación de interfaz y lógica de dominio; adaptadores de acceso a Supabase; DTO para respuestas sin datos innecesarios; validación de permisos en servidor y base de datos; composición de componentes; caché de sesión limitada a la petición mediante React cache; operaciones idempotentes para reintentos.
 
-Los archivos privados se cargan mediante permisos de subida firmados. El servidor comprueba ruta, propietario, tipo, tamaño y hash antes de utilizarlos. El OCR de comprobantes usa Tesseract en español; PDF.js y canvas permiten leer y rasterizar PDFs. No hay un servidor Express ni una API independiente que deba desplegarse por separado.
+Los archivos privados se cargan mediante permisos de subida firmados. El servidor comprueba ruta, propietario, tipo, tamaño e integridad del archivo antes de utilizarlo. PDF.js permite comprobar la estructura de los PDF y sharp valida las imágenes. No se utiliza OCR en el flujo actual de compra. No hay un servidor Express ni una API independiente que deba desplegarse por separado.
 
 middleware.ts filtra rutas y renueva cookies. Antes de redirigir desde login comprueba el usuario en Auth, además de la firma del JWT, para evitar aceptar una sesión revocada. Los layouts y acciones vuelven a verificar rol y cuenta activa.
 
@@ -250,11 +250,11 @@ Navegador actualizado Chrome, Edge, Firefox o Safari con JavaScript, cookies y a
 
 ## Requerimientos de Hardware (server/ hosting/BD)
 
-Producción administrada en Vercel y Supabase; no hay un servidor físico propio ni acceso root del proyecto. El equipo de compilación observado en Vercel utiliza 2 vCPU y 8 GB de RAM; este dato describe la compilación, no la memoria garantizada de cada petición. Para desarrollo: 8 GB de RAM, dos o más núcleos y varios GB libres para dependencias; OCR/PDF puede requerir más recursos.
+Producción administrada en Vercel y Supabase; no se administra un servidor físico propio. Para desarrollo se recomienda un equipo con al menos 8 GB de RAM, Node.js 24.x y espacio disponible para las dependencias y la compilación.
 
 ## Requerimientos de Software (server/ hosting/BD)
 
-Desarrollo/servidor: Node.js 24.x y npm; Git; Next.js 16.4.6 y React 19.2.8. Supabase administrado con PostgreSQL 17.11, Auth, Data API/RPC y Storage. El entorno de OCR requiere compatibilidad con módulos nativos Linux al desplegar. La solución actual no necesita Docker.
+Desarrollo/servidor: Node.js 24.x, npm y Git; Next.js 16.4.6 y React 19.2.8. Supabase administrado con PostgreSQL, Auth, Data API/RPC y Storage. La solución actual no requiere Docker.
 
 ## Instalación y configuración: Instrucciones detalladas sobre cómo instalar el software, configurar los componentes necesarios y establecer la conexión con otros sistemas o bases de datos +credenciales de acceso al host si es requerido
 
@@ -284,7 +284,7 @@ El alojamiento vigente conserva la misma URL entre despliegues. Subir código a 
 
 Sitio: https://qpass-psi.vercel.app. Proveedor: Vercel, plan Hobby. Framework Next.js; directorio raíz del repositorio; instalación npm ci; compilación npm run build; Node 24.x. vercel.json registra la configuración del proyecto.
 
-El repositorio no se exporta como HTML estático: hay sesión, Server Actions, rutas de servidor y OCR que requieren ejecución Node.js.
+El repositorio no se exporta como HTML estático: las sesiones, Server Actions y rutas de servidor requieren ejecución Node.js.
 
 ## B.D.
 
@@ -296,7 +296,7 @@ La API de negocio se implementa mediante Server Actions autenticadas y funciones
 
 ## Otros (firebase, etc.)
 
-Firebase no se utiliza. El correo de recuperación lo envía Supabase según la configuración del proyecto. El enlace mailto de solicitud de organizador abre el programa de correo del usuario. Tesseract, PDF.js, canvas y sharp son bibliotecas ejecutadas por la aplicación, no proveedores externos de reconocimiento.
+Firebase no se utiliza. Supabase envía los correos de recuperación de contraseña. La solicitud de cuenta de organizador abre el programa de correo mediante un enlace a admin@qpass.app. PDF.js, canvas y sharp son bibliotecas ejecutadas por la aplicación.
 
 ## Listado DETALLADO paso a paso de la puesta en marcha en hosting, tanto para el sitio Web, API, B.D., etc.etc. (incluir scripts BD, Credenciales de acceso server, root BD, Admin, users clientes etc.)
 
@@ -330,11 +330,11 @@ B. PUBLICACIÓN DE WEB Y API EN VERCEL
 
 C. DATOS DE ENSAYO Y TIEMPOS
 
-13. Supervisor, recargador, negocio y ayudante están asignados al evento 8, que termina el 24/11/2026 a las 00:12 de Bolivia. Devolución está asignada al evento 10, con plazo hasta el 25/11/2026 a las 10:12. Ajustar fechas autorizadamente si se practica otro día; el reloj del servidor decide vigencias.
+13. El administrador asigna el evento de trabajo a cada cuenta de personal. Al vincular o reactivar un negocio para un ayudante, la base de datos lo habilita automáticamente en su evento. Un cambio de evento del ayudante sincroniza sus negocios activos y conserva los vínculos previos. Las fechas y plazos se verifican con el reloj del servidor.
 
-14. El QR bancario de prueba vence el 25/11/2026 a las 00:00 de Bolivia. Para usarlo después, sustituir assets/pagos/qr-bancario.jpeg por un QR vigente y actualizar titular, banco, cuenta y vencimiento en lib/pagos/config.ts. Volver a desplegar y comprobar importe/destinatario. No simular una confirmación bancaria.
+14. El QR bancario vigente se encuentra en assets/pagos/qr-bancario.jpeg y vence el 30/12/2026 inclusive, hora de Bolivia. Al renovarlo, actualizar también CUENTA_QR.vence en lib/pagos/config.ts y el límite de preparar_pago_entrada_qr mediante una migración. Desplegar de nuevo y comprobar el recorrido completo hasta la pantalla de pago.
 
-15. Estado de comprobaciones: esquema y carga de ejemplos reconstruidos en PostgreSQL local en memoria; ocho accesos y 23 vistas comprobados sobre el host; archivos públicos y privados verificados; prueba de sesión revocada y cinco recorridos de navegación superados. La aceptación manual completa, cámara real y ensayo de defensa quedan pendientes del equipo.
+15. Comprobaciones: compilación de producción, controles de permisos, archivos adjuntos y protección contra operaciones duplicadas. Las tablas se verificaron en nueve vistas y seis anchos de pantalla (390, 768, 1024, 1366, 1707 y 1920 píxeles CSS), comprobando acciones completas y ausencia de desbordamiento de página. Las pruebas automáticas no sustituyen la revisión manual de cada entorno.
 
 ## GIT :
 
@@ -342,7 +342,7 @@ Repositorio: https://github.com/GestionDeIngresos/QPASS_PSI. Rama principal real
 
 ## Versión final entregada del proyecto, integrada en la RAMA MAIN
 
-La versión integrada de la aplicación está en Main e incorpora las entregas del equipo, pagos QR con comprobante, permisos, interfaz y hosting. El commit 07bcd9b identifica la integración funcional y los commits posteriores mantienen las correcciones y documentación de entrega.
+La versión integrada se mantiene en la rama Main. Incluye las entregas de los cuatro integrantes y las correcciones de permisos, pagos con comprobantes adjuntos, sincronización de negocios, recuperación automática de operaciones pendientes y presentación adaptable. El historial de Git registra los cambios de cada entrega.
 
 ## Entrega compilados ejecutables
 
@@ -390,13 +390,15 @@ Vigencias: eventos, reservas, URLs firmadas, enlaces de recuperación y QR banca
 
 ## Seguridad: Consideraciones de seguridad y recomendaciones para proteger el software y los datos, incluyendo permisos de acceso, autenticación y prácticas de seguridad recomendadas.
 
+Las respuestas incluyen Content-Security-Policy con nonce por petición, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy. Se utiliza HTTPS y se restringe la cámara al mismo origen. El análisis de SecurityHeaders mostrado en la evaluación obtuvo A+; esa calificación evalúa cabeceras y no equivale a una auditoría integral.
+
 Auth utiliza sesiones Supabase y cookies; los guards de servidor verifican usuario, rol y activo. Las políticas RLS limitan lectura/escritura por actor y evento, y las funciones RPC vuelven a validar permisos.
 
 Las claves publishable pueden usarse en el navegador bajo RLS; la clave secret o service_role queda solo en servidor. Nunca incluir secretos, JWT, enlaces firmados privados, contraseñas de proveedor ni hashes de Auth en Git, manuales, capturas o logs.
 
-Las transacciones protegen saldos, reservas, cupos y stock. Se utilizan claves de idempotencia para reintentar sin duplicar cobros, recargas o devoluciones. La interfaz conserva intentos de resultado incierto y evita acreditar éxito sin respuesta confirmada.
+Las transacciones protegen saldos, reservas, cupos y stock. Se utilizan claves de idempotencia para reintentar sin duplicar cobros, recargas o devoluciones. La interfaz recupera automáticamente operaciones pendientes y conserva su identificador para reintentos, sin confirmar éxito ante una respuesta incierta.
 
-Se validan importe, destinatario, tamaño, tipo de archivo, hash y rutas de propiedad. El OCR puede fallar y un comprobante puede falsificarse; no sustituye confirmación del banco. Antes de un lanzamiento público se necesita un proveedor con conciliación o validación bancaria y credenciales de producción.
+Los importes operativos, permisos, cupos, saldos y datos de cada solicitud se validan en servidor y base de datos. En los comprobantes adjuntos se validan formato, tamaño, integridad y propiedad de la ruta; no se interpreta su contenido ni se confirma la transferencia con el banco.
 
 El organizador solo puede identificar QR de sus eventos, con nombre completo y correo; no se expone esa consulta al público. Las evidencias privadas usan URLs firmadas temporales.
 
@@ -420,7 +422,7 @@ QR digital / físico: identificador escaneable de una entrada; el físico puede 
 
 Idempotencia: repetir un intento conserva una única operación en lugar de duplicar sus efectos.
 
-OCR: reconocimiento de texto en imágenes; se utiliza para leer comprobantes.
+Idempotencia en la interfaz: las operaciones pendientes se restauran automáticamente con el mismo identificador al volver a la pantalla, evitando crear otra operación por un reintento.
 
 Bucket / URL firmada: contenedor de objetos y enlace temporal autorizado para un archivo.
 
@@ -462,7 +464,7 @@ Next.js 16.4.6; React y React DOM 19.2.8; Tailwind CSS 4; TypeScript 5 y ESLint 
 
 ## APIs de terceros, etc.
 
-Supabase JavaScript 2.117.2 y SSR 0.12.7; @zxing/browser para lectura QR; qrcode y qrcode.react para generación; jsPDF para documentos; Tesseract.js 7 y datos de español; PDF.js 6.5 y @napi-rs/canvas para lectura/rasterización; sharp para imágenes; Vercel CLI para despliegue. No hay una API bancaria de cobro o reembolso contratada.
+Supabase JavaScript 2.117.2 y SSR 0.12.7; @zxing/browser para lectura QR; qrcode y qrcode.react para generación; jsPDF para documentos; PDF.js para validar PDF; @napi-rs/canvas como dependencia de PDF.js; sharp para imágenes y Vercel CLI para despliegue. No se integra una API bancaria de cobro o reembolso.
 
 ## Bibliografía
 

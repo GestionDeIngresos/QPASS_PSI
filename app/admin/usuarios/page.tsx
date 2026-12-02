@@ -26,7 +26,7 @@ const ERRORES: Record<string, string> = {
   sin_clave: 'Falta configurar SUPABASE_SERVICE_ROLE_KEY en el servidor.',
 }
 
-const BOTON = 'rounded-md px-3 py-1.5 text-[12px] font-bold transition'
+const BOTON = 'shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[12px] font-bold transition'
 
 function RolBadge({ rol }: { rol: Rol }) {
   const info = ROL_INFO[rol]
@@ -102,7 +102,7 @@ export default async function UsuariosPage({
   ])
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div className="mx-auto w-full max-w-none">
       <h1 className="mb-6 text-3xl font-extrabold text-white">Gestión de Usuarios</h1>
 
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4">
@@ -133,7 +133,7 @@ export default async function UsuariosPage({
           <>
             {/* Escritorio: tabla */}
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-left text-sm">
+              <table className="qpass-table qpass-table-users w-full text-left text-sm">
                 <thead className="text-[12px] uppercase tracking-wide text-muted">
                   <tr className="border-b border-border">
                     <th className="px-3 py-3 font-semibold">Nombre</th>
@@ -156,7 +156,7 @@ export default async function UsuariosPage({
                       <td className="px-3 py-3">
                         <EstadoBadge activo={u.activo} />
                       </td>
-                      <td className="max-w-40 truncate px-3 py-3 text-muted">{u.eventoTitulo ?? '—'}</td>
+                      <td className="qpass-table-text px-3 py-3 text-muted">{u.eventoTitulo ?? '—'}</td>
                       <td className="whitespace-nowrap px-3 py-3 text-muted">{formatearRangoCorto(u.creadoEn, null)}</td>
                       <td className="px-3 py-3">
                         <Acciones u={u} editarHref={con({ editar: u.id })} esYo={u.id === user.id} />

@@ -68,7 +68,7 @@ export async function HistorialCaja({
         </p>
       )}
       {!!filas.length && <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card p-5 md:block">
-        <table className="w-full text-left text-sm">
+        <table className="qpass-table w-full text-left text-sm">
           <caption className="sr-only">Operaciones registradas </caption>
           <thead className="border-b border-border text-xs uppercase text-muted"><tr>
             {['Referencia', 'Cliente', 'Fecha · Bolivia', rol === 'recargador' ? 'Importe (Bs)' : 'Puntos', rol === 'recargador' ? 'Puntos' : 'Importe (Bs)', rol === 'recargador' ? 'Gestión y auditoría' : 'Evidencias'].map(titulo => <th key={titulo} scope="col" className="px-3 py-3 font-semibold">{titulo}</th>)}

@@ -73,7 +73,7 @@ export default async function MisNegociosPage({
   const lista = negocios ?? []
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div className="mx-auto w-full max-w-none">
       <h1 className="mb-6 text-3xl font-extrabold text-white">Mis Negocios</h1>
 
       {/* Filtros + botón crear */}
@@ -134,7 +134,7 @@ export default async function MisNegociosPage({
         <section className="rounded-2xl border border-border bg-card p-4 shadow-[0_0_40px_rgba(157,0,255,0.08)] md:p-6">
           {/* Escritorio: tabla */}
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
+            <table className="qpass-table w-full text-left text-sm">
               <thead className="text-[12px] uppercase tracking-wide text-muted">
                 <tr className="border-b border-border">
                   <th className="px-3 py-3 font-semibold">Nombre</th>
