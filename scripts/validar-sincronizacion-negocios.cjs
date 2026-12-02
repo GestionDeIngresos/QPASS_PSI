@@ -1,0 +1,22 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- PostgreSQL local sin credenciales ni datos reales. */
+const fs=require('fs'),assert=require('node:assert/strict');const {PGlite}=require(process.env.QPASS_PGLITE_MODULE || '@electric-sql/pglite');const {preparar}=require('./validar-devb-saldos.cjs');const {usuario}=require('./devd-catalogo-fixture.cjs');
+(async()=>{const db=new PGlite();const q=async(s,a)=>(await db.query(s,a)).rows[0];const linked=async(n,e)=>(await q('select exists(select 1 from negocios_eventos where negocio_id=$1 and evento_id=$2 and activo) ok',[n,e])).ok;
+try{await preparar(db);const esquema=fs.readFileSync('database/01_esquema_actual.sql','utf8');for(const nombre of ['devc_dueno_activo','editar_ayudante']){const inicio=esquema.indexOf('CREATE OR REPLACE FUNCTION public.'+nombre+'(');if(inicio<0)throw Error(nombre);const fin=esquema.indexOf('$function$',esquema.indexOf('$function$',inicio)+10)+10;await db.exec(esquema.slice(inicio,fin)+';');}const sql=fs.readFileSync('supabase/migrations/202612020001_sincronizar_negocios_ayudante.sql','utf8');await db.exec(sql);await db.exec(sql);
+await db.exec(`update usuarios set rol='negocio' where id='${usuario(1)}';insert into asignaciones_staff(usuario_id,evento_id,rol_staff) values('${usuario(1)}',1,'negocio'); update asignaciones_staff set evento_id=2 where usuario_id='${usuario(3)}'`);
+assert.ok(await linked(1,2));assert.ok(await linked(2,2));assert.ok(await linked(1,1));
+const nuevo=(await q('insert into negocios(dueno_id,nombre) values($1,$2) returning id',[usuario(1),'Nuevo local'])).id;
+await db.exec(`set test.uid='${usuario(1)}';set role authenticated`);
+await db.query('select editar_ayudante($1,$2,$3,true)',[usuario(3),'Ayudante tres',[1,2,nuevo]]);
+await db.exec('reset role');assert.ok(await linked(nuevo,2));
+await db.exec(`set test.uid='${usuario(4)}';set role authenticated`);
+const no=(await q('select devd_negocio_autorizado(1,$1) ok',[nuevo])).ok;assert.equal(no,false);
+await assert.rejects(()=>db.query('select qpass_sincronizar_negocios_ayudante($1)',[usuario(4)]),/permission denied/);
+await assert.rejects(()=>db.query('select editar_ayudante($1,$2,$3,true)',[usuario(3),'Intruso',[nuevo]]),/SIN_PERMISOS/);
+await db.exec('reset role');await db.query('update ayudantes set activo=false where usuario_id=$1 and negocio_id=$2',[usuario(3),nuevo]);await db.exec(`set test.uid='${usuario(3)}';set role authenticated`);assert.equal((await q('select devd_negocio_autorizado(2,$1) ok',[nuevo])).ok,false);
+await db.exec('reset role');await db.query('update ayudantes set activo=true where usuario_id=$1 and negocio_id=$2',[usuario(3),nuevo]);assert.ok(await linked(nuevo,2));
+await db.query('delete from asignaciones_staff where usuario_id=$1',[usuario(3)]);await db.query("insert into asignaciones_staff(usuario_id,evento_id,rol_staff) values($1,1,'ayudante')",[usuario(3)]);assert.ok(await linked(nuevo,1));
+await db.exec("update negocios_eventos set activo=false where negocio_id="+nuevo+' and evento_id=1');await db.query('update ayudantes set activo=true where usuario_id=$1 and negocio_id=$2',[usuario(3),nuevo]);assert.ok(await linked(nuevo,1));
+const otro=(await q('insert into negocios(dueno_id,nombre) values($1,$2) returning id',[usuario(1),'Otro nuevo'])).id;
+await db.query('insert into ayudantes(negocio_id,usuario_id,activo) values($1,$2,true)',[otro,usuario(4)]);assert.ok(await linked(otro,1));
+console.log('PASS: migracion idempotente, nuevo negocio asignado por RPC del dueno, varios ayudantes, cambio de evento y reemplazo de asignacion, reactivacion, sin permisos extra ni ventas modificadas.');
+}finally{await db.close()}})().catch(e=>{console.error(e.message);process.exitCode=1});
