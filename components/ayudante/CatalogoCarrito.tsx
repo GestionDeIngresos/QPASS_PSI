@@ -26,6 +26,11 @@ export function CatalogoCarrito({ datos, onCambio }: { datos: DatosCatalogo; onC
   </div>;
   const catalogo = datos.catalogo;
   const negocios = negociosPermitidos(catalogo);
+  if (negocios.length === 0) return <section role="status" className="space-y-3 rounded-2xl border border-pink/40 bg-card p-6">
+    <h2 className="text-lg font-bold">No tienes negocios habilitados para este evento</h2>
+    <p className="text-sm text-muted">Tu cuenta trabaja en el evento #{catalogo.eventoId}. Para vender, el negocio debe estar activo, habilitado en ese mismo evento y asignado a tu cuenta.</p>
+    <p className="text-sm text-muted">Pide al administrador que revise tu evento asignado y al dueño que confirme los negocios habilitados para ese evento.</p>
+  </section>;
   const productos = productosDelNegocio(catalogo, carrito.negocioId).filter(p => p.nombre.toLocaleLowerCase('es').includes(busqueda.trim().toLocaleLowerCase('es')));
   const resumen = resumirCarrito(catalogo, carrito);
 

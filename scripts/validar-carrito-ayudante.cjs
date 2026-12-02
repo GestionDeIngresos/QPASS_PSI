@@ -123,6 +123,13 @@ async function pruebas() {
     assert.match(html, /Demostración/); assert.match(html, /Total provisional/); assert.match(html, /No disponible/)
     assert.doesNotMatch(html, /Bocadillo/); assert.doesNotMatch(html, /<form|action=/)
   })
+  await probar('sin negocios del evento explica la asignacion y evita un selector vacio', async () => {
+    const componente = cargar('components/ayudante/CatalogoCarrito.tsx', { react: React, 'react/jsx-runtime': jsx, '@/lib/ayudante/carrito': core })
+    for (const negocios of [[], [{ id: 'otro', nombre: 'Otro evento', eventoId: 999 }]]) {
+      const html = renderToStaticMarkup(React.createElement(componente.CatalogoCarrito, { datos: { estado: 'disponible', modo: 'integrado', catalogo: { eventoId: 7, negocios, productos: [] } } }))
+      assert.match(html, /No tienes negocios habilitados/); assert.match(html, /administrador/); assert.doesNotMatch(html, /<select/)
+    }
+  })
   await probar('modo pendiente no contiene productos de demo ni importes ficticios', async () => {
     const componente = cargar('components/ayudante/CatalogoCarrito.tsx', { react: React, 'react/jsx-runtime': jsx, '@/lib/ayudante/carrito': core })
     const html = renderToStaticMarkup(React.createElement(componente.CatalogoCarrito, { datos: { estado: 'pendiente' } }))
