@@ -8,6 +8,7 @@ export interface EventoDeEntrada {
   titulo: string;
   foto_url: string | null;
   ubicacion: string | null;
+  fecha_fin?: string | null
   fecha_evento: string; // ISO (timestamptz)
   tipo_acceso: TipoAcceso; // 'qr_digital' | 'qr_fisico'
 }

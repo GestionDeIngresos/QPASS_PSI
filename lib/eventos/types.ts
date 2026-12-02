@@ -25,6 +25,7 @@ export type EventoResumen = {
   titulo: string
   foto_url: string | null
   ubicacion: string | null
+  fecha_fin?: string | null
   fecha_evento: string // ISO (timestamptz)
   tipo_acceso: TipoAcceso
   destacado_carrusel: boolean

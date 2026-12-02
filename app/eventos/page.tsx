@@ -52,8 +52,8 @@ export default async function EventosPage({
       ) : (
         <>
           <SeccionEventos
-            etiqueta="Próximamente"
-            titulo="Próximos eventos"
+            etiqueta="En curso y próximos"
+            titulo="Eventos disponibles"
             eventos={proximos}
           />
           <SeccionEventos

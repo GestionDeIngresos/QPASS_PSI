@@ -25,10 +25,10 @@ const MAX_LARGO_BUSQUEDA = 80
 // categorias_evento ( ... ) y tipos_ticket ( ... ) son joins; requieren
 // la FK eventos.categoria_id → categorias_evento.id y tipos_ticket.evento_id → eventos.id
 const CAMPOS_RESUMEN =
-  'id, titulo, foto_url, ubicacion, fecha_evento, tipo_acceso, destacado_carrusel, categorias_evento ( id, nombre )'
+  'id, titulo, foto_url, ubicacion, fecha_evento, fecha_fin, tipo_acceso, destacado_carrusel, categorias_evento ( id, nombre )'
 
 const CAMPOS_DETALLE =
-  'id, titulo, descripcion, foto_url, ubicacion, mapa_url, fecha_evento, tipo_acceso, destacado_carrusel, categorias_evento ( id, nombre ), tipos_ticket ( id, nombre, descripcion, precio, cantidad_disponible, limite_por_usuario )'
+  'id, titulo, descripcion, foto_url, ubicacion, mapa_url, fecha_evento, fecha_fin, tipo_acceso, destacado_carrusel, categorias_evento ( id, nombre ), tipos_ticket ( id, nombre, descripcion, precio, cantidad_disponible, limite_por_usuario )'
 // ─────────────────────────────────────────────────────────────────
 
 // ─── Filas "crudas" tal como las devuelve PostgREST ──────────────
@@ -48,6 +48,7 @@ type FilaEvento = {
   foto_url: string | null
   ubicacion: string | null
   mapa_url?: string | null
+  fecha_fin: string | null
   fecha_evento: string
   tipo_acceso: TipoAcceso
   destacado_carrusel: boolean | null
@@ -68,6 +69,7 @@ function normalizarResumen(fila: FilaEvento): EventoResumen {
     foto_url: fila.foto_url,
     ubicacion: fila.ubicacion,
     fecha_evento: fila.fecha_evento,
+    fecha_fin: fila.fecha_fin,
     tipo_acceso: fila.tipo_acceso,
     destacado_carrusel: Boolean(fila.destacado_carrusel),
     categoria: normalizarCategoria(fila.categorias_evento),
@@ -131,8 +133,8 @@ export async function listarCategorias(): Promise<Categoria[]> {
 
 // ════════════════════════════════════════════════════════════════
 // LISTADO + BÚSQUEDA
-// Devuelve dos grupos: próximos (fecha >= ahora, del más cercano al más lejano)
-// y pasados (fecha < ahora, del más reciente al más antiguo).
+// Agrupa los publicados por cierre: disponibles (en curso o próximos) y pasados.
+// La fecha de inicio se conserva para ordenar y para el filtro de calendario.
 // ════════════════════════════════════════════════════════════════
 type FiltrosValidados = {
   q: string
@@ -159,8 +161,8 @@ async function consultar(
 
   consulta =
     modo === 'proximos'
-      ? consulta.gte('fecha_evento', ahoraISO).order('fecha_evento', { ascending: true })
-      : consulta.lt('fecha_evento', ahoraISO).order('fecha_evento', { ascending: false })
+      ? consulta.or(`fecha_fin.is.null,fecha_fin.gt.${ahoraISO}`).order('fecha_evento', { ascending: true })
+      : consulta.lte('fecha_fin', ahoraISO).order('fecha_evento', { ascending: false })
 
   const { data, error } = await consulta.limit(LIMITE_POR_SECCION)
   if (error) throw new Error(`No se pudieron cargar los eventos: ${error.message}`)

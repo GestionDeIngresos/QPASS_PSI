@@ -1226,7 +1226,7 @@ begin
   from public.eventos e
   where e.id::text = p_evento_id
     and e.estado = 'publicado'
-    and e.fecha_evento > now();
+    and (e.fecha_fin is null or e.fecha_fin > now());
   if not found then
     raise exception 'EVENTO_NO_DISPONIBLE';
   end if;
@@ -1409,9 +1409,9 @@ begin
  end if;
  perform 1 from public.usuarios where id=destino and activo and rol='cliente' for share;
  if not found then raise exception 'DESTINATARIO_NO_VALIDO'; end if;
- select * into ev from public.eventos where id::text=p_evento and estado='publicado' and fecha_evento>now() for share;
+ select * into ev from public.eventos where id::text=p_evento and estado='publicado' and (fecha_fin is null or fecha_fin>now()) for share;
  if not found then raise exception 'EVENTO_NO_DISPONIBLE'; end if;
- inicio:=least(now()+interval '30 minutes',ev.fecha_evento);
+ inicio:=least(now()+interval '30 minutes',coalesce(ev.fecha_fin,'infinity'::timestamptz));
  if (select count(*) from public.pagos_entrada_qr where comprador_id=uid and estado='pendiente' and vence_en>now())>=3 then raise exception 'DEMASIADAS_RESERVAS'; end if;
  -- Bloqueo ordenado de tickets; el descuento llega únicamente al confirmar.
  for linea in select (l->>'tipo_ticket_id')::integer ticket,(l->>'cantidad')::integer cantidad from jsonb_array_elements(p_lineas) l order by 1 loop
@@ -1482,7 +1482,7 @@ begin
  if p.estado<>'pendiente' or p.vence_en<=now() then raise exception 'RESERVA_VENCIDA'; end if;
  perform 1 from public.usuarios where id=p.destino_id and activo and rol='cliente' for share;
  if not found then raise exception 'DESTINATARIO_NO_VALIDO'; end if;
- perform 1 from public.eventos where id=p.evento_id and estado='publicado' and fecha_evento>now() for share;
+ perform 1 from public.eventos where id=p.evento_id and estado='publicado' and (fecha_fin is null or fecha_fin>now()) for share;
  if not found then raise exception 'EVENTO_NO_DISPONIBLE'; end if;
  if p.total>0 then
    if p_sha256 is null or p_sha256!~'^[0-9a-f]{64}$' or p_ruta is null
@@ -2151,7 +2151,7 @@ begin
       'compras',(select count(*) from public.compras where estado_pago='confirmado'),
       'ingresos',(select coalesce(sum(total),0) from public.compras where estado_pago='confirmado'),
       'usuarios',(select count(*) from public.usuarios),
-      'eventos',(select count(*) from public.eventos where estado='publicado' and fecha_evento>=now()),
+      'eventos',(select count(*) from public.eventos where estado='publicado' and (fecha_fin is null or fecha_fin>now())),
       'historial',(select coalesce(jsonb_agg(x order by x.creado_en desc),'[]'::jsonb) from
         (select id,total,creado_en from public.compras where estado_pago='confirmado' order by creado_en desc,id desc limit 10) x)
     ) into v_result;
@@ -2511,7 +2511,7 @@ begin
     if v_coincidencias<>1 then raise exception 'DESTINATARIO_NO_VALIDO'; end if;
     if v_destino=v_uid then raise exception 'DESTINATARIO_ES_COMPRADOR'; end if;
   end if;
-  if not exists(select 1 from public.eventos where id::text=p_evento_id and estado='publicado' and fecha_evento>now()) then
+  if not exists(select 1 from public.eventos where id::text=p_evento_id and estado='publicado' and (fecha_fin is null or fecha_fin>now())) then
     raise exception 'EVENTO_NO_DISPONIBLE';
   end if;
   if exists(select 1 from jsonb_array_elements(p_lineas) l where not exists(
@@ -2582,7 +2582,7 @@ begin
  'para_terceros',exists(select 1 from public.entradas where compra_id=c.id and usuario_destino_id<>auth.uid()),
  'entradas',coalesce((select jsonb_agg(jsonb_build_object('id',en.id::text,'compra_id',en.compra_id::text,'estado',en.estado,'creado_en',en.creado_en,
    'tipo_ticket',jsonb_build_object('id',t.id::text,'nombre',coalesce(pl.nombre,t.nombre),'precio',pl.precio),
-   'evento',jsonb_build_object('id',e.id::text,'titulo',e.titulo,'foto_url',e.foto_url,'ubicacion',e.ubicacion,'fecha_evento',e.fecha_evento,'tipo_acceso',e.tipo_acceso)) order by en.id)
+   'evento',jsonb_build_object('id',e.id::text,'titulo',e.titulo,'foto_url',e.foto_url,'ubicacion',e.ubicacion,'fecha_evento',e.fecha_evento,'fecha_fin',e.fecha_fin,'tipo_acceso',e.tipo_acceso)) order by en.id)
  from public.entradas en join public.tipos_ticket t on t.id=en.tipo_ticket_id join public.eventos e on e.id=t.evento_id
  left join public.pagos_entrada_qr p on p.compra_id=c.id left join public.pagos_entrada_qr_lineas pl on pl.pago_id=p.id and pl.ticket_ref=t.id
  where en.compra_id=c.id),'[]'::jsonb));
@@ -5401,6 +5401,8 @@ insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) v
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('devb-evidencias','devb-evidencias',false,2097152,array['image/png','image/jpeg','image/webp']::text[]) on conflict(id) do nothing;
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('comprobantes-pago','comprobantes-pago',false,5242880,array['image/jpeg','image/png','image/webp','application/pdf']::text[]) on conflict(id) do nothing;
+
+create index if not exists idx_eventos_estado_fin on public.eventos(estado,fecha_fin);
 
 set local check_function_bodies=on;
 

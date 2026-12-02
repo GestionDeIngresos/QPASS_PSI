@@ -30,7 +30,9 @@ export async function guardarComoOrganizador(datos: EventoBorrador, accionFinal:
   if (!resultado.ok) return resultado
 
   revalidatePath('/organizador/eventos')
-  revalidatePath('/eventos')
+  revalidatePath('/eventos', 'layout')
+  revalidatePath('/mis-compras')
+  revalidatePath('/')
   revalidatePath(`/eventos/${datos.id}`)
   return { ok: true, eventoId: resultado.eventoId, mensaje: 'Cambios guardados.' }
 }

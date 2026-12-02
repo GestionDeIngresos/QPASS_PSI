@@ -45,10 +45,10 @@ export function formatearFecha(
   return texto
 }
 
-/** true si el evento ya ocurrió */
-export function eventoFinalizado(iso: string): boolean {
-  const fecha = new Date(iso)
-  return !Number.isNaN(fecha.getTime()) && fecha.getTime() < Date.now()
+/** Solo la hora de cierre finaliza el evento, nunca la hora de inicio. */
+export function eventoFinalizado(iso: string | null | undefined): boolean {
+  const fin = iso ? Date.parse(iso) : NaN
+  return Number.isFinite(fin) && fin <= Date.now()
 }
 
 /** 25 → "Bs 25.00" */

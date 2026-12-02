@@ -13,7 +13,7 @@ export const formatFechaEvento = (iso: string) => formatearFecha(iso, { conHora:
 export const formatFechaCompra = (iso: string) => formatearFecha(iso, { conAnio: true, conHora: true });
 
 /** "Próximo" mientras el evento no haya ocurrido; si ya ocurrió va al Historial. */
-export const esProximo = (e: EntradaConEvento): boolean => !eventoFinalizado(e.evento.fecha_evento);
+export const esProximo = (e: EntradaConEvento): boolean => !eventoFinalizado(e.evento.fecha_fin);
 
 export function numeroCompra(id: string | number): string {
   return `QP-${String(id).replace(/-/g, "").slice(0, 8).toUpperCase()}`;

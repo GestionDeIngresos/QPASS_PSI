@@ -12,7 +12,7 @@ const BOTON = 'rounded-lg px-4 py-2.5 text-center text-sm font-bold transition'
 /** Tarjeta de "Mis Eventos": Editar · Ver detalles · Eliminar (HU 21) */
 export function EventoCard({ evento }: { evento: EventoPropio }) {
   const tieneVentas = evento.estadisticas.entradasVendidas > 0
-  const finalizado = eventoFinalizado(evento.fechaInicio)
+  const finalizado = eventoFinalizado(evento.fechaFin)
   const tipo = etiquetaAcceso(evento.tipoAcceso)
   const lugar = evento.ubicacion ?? 'Ubicación por confirmar'
 

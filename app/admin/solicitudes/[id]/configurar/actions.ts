@@ -15,7 +15,9 @@ export async function guardarComoAdmin(datos: EventoBorrador, accionFinal: Accio
   const resultado = await guardarEventoCompleto(admin.supabase, datos, publicar ? { estado: 'publicado' } : {})
   if (!resultado.ok) return resultado
 
-  revalidatePath('/eventos')
+  revalidatePath('/eventos', 'layout')
+  revalidatePath('/mis-compras')
+  revalidatePath('/')
   revalidatePath(`/eventos/${datos.id}`)
   revalidatePath('/admin/solicitudes')
   return {

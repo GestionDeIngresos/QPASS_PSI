@@ -36,13 +36,13 @@ export default async function ComprarPage({ params, searchParams }: Props) {
   if (!sesion) redirect('/login')
   if (sesion.perfil?.activo !== true) redirect('/login')
 
-  const sinVenta = eventoFinalizado(evento.fecha_evento) || !evento.tickets.some((t) => t.cantidad_disponible > 0)
+  const sinVenta = eventoFinalizado(evento.fecha_fin) || !evento.tickets.some((t) => t.cantidad_disponible > 0)
   if (sinVenta) {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col items-center px-6 py-24 text-center">
         <h1 className="mb-3 text-2xl font-extrabold text-white">Venta no disponible</h1>
         <p className="mb-8 text-sm text-muted">
-          {eventoFinalizado(evento.fecha_evento)
+          {eventoFinalizado(evento.fecha_fin)
             ? 'Este evento ya finalizó.'
             : 'Las entradas de este evento están agotadas.'}
         </p>

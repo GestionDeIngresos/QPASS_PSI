@@ -8,7 +8,8 @@ import type { EventoBorrador, ResultadoGuardado } from '@/lib/eventos/wizard-typ
 
 function refrescar(id?: string) {
   revalidatePath('/')
-  revalidatePath('/eventos')
+  revalidatePath('/eventos', 'layout')
+  revalidatePath('/mis-compras')
   revalidatePath('/admin/landing')
   if (id) revalidatePath(`/eventos/${id}`)
 }

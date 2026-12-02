@@ -34,7 +34,7 @@ export default async function EventoDetallePage({ params }: Props) {
   const evento = await obtenerEvento(id)
   if (!evento) notFound() // no existe, o no está publicado (RLS tampoco lo deja pasar)
 
-  const finalizado = eventoFinalizado(evento.fecha_evento)
+  const finalizado = eventoFinalizado(evento.fecha_fin)
   const hayCupo = evento.tickets.some((t) => t.cantidad_disponible > 0)
   const compraDeshabilitada = !COMPRA_HABILITADA || !hayCupo
 

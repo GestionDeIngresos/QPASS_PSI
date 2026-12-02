@@ -19,7 +19,7 @@ const ENTRADA_SELECT = `
   id, compra_id, codigo_qr, estado, creado_en,
   tipos_ticket (
     id, nombre, precio,
-    eventos ( id, titulo, foto_url, ubicacion, fecha_evento, tipo_acceso )
+    eventos ( id, titulo, foto_url, ubicacion, fecha_evento, fecha_fin, tipo_acceso )
   )
 `;
 
@@ -44,6 +44,7 @@ function normalizar(row: any): EntradaConEvento | null {
       foto_url: evento.foto_url ?? null,
       ubicacion: evento.ubicacion ?? null,
       fecha_evento: evento.fecha_evento,
+      fecha_fin: evento.fecha_fin ?? null,
       tipo_acceso: evento.tipo_acceso,
     },
   };
@@ -101,7 +102,7 @@ export async function getCompra(compraId: string): Promise<CompraConEntradas | n
       tipo_ticket: { id: String(e.tipo_ticket.id), nombre: e.tipo_ticket.nombre, precio: compra.metodo_pago === 'qr_comprobante' || compra.metodo_pago === 'gratuito' ? e.tipo_ticket.precio : null },
       evento: {
         id: String(e.evento.id), titulo: e.evento.titulo, foto_url: e.evento.foto_url,
-        ubicacion: e.evento.ubicacion, fecha_evento: e.evento.fecha_evento, tipo_acceso: e.evento.tipo_acceso,
+        ubicacion: e.evento.ubicacion, fecha_evento: e.evento.fecha_evento, fecha_fin: e.evento.fecha_fin ?? null, tipo_acceso: e.evento.tipo_acceso,
       },
     })),
   };

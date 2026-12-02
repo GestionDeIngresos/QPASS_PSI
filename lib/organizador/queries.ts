@@ -128,8 +128,8 @@ export async function listarMisEventos(supabase: SupabaseServidor, userId: strin
   const ordenados = [...filas].sort((a, b) => {
     const pa = new Date(a.fecha_evento).getTime()
     const pb = new Date(b.fecha_evento).getTime()
-    const futuroA = pa >= ahora
-    const futuroB = pb >= ahora
+    const futuroA = !a.fecha_fin || Date.parse(a.fecha_fin) > ahora
+    const futuroB = !b.fecha_fin || Date.parse(b.fecha_fin) > ahora
     if (futuroA !== futuroB) return futuroA ? -1 : 1 // próximos antes que pasados
     return futuroA ? pa - pb : pb - pa //               próximos: el más cercano; pasados: el más reciente
   })
