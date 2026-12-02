@@ -13,7 +13,7 @@ export default function ErrorOrganizador({ error, retry }: { error: Error & { di
     <div className="mx-auto flex w-full max-w-md flex-col items-center py-24 text-center">
       <h1 className="mb-3 text-2xl font-extrabold text-white">No pudimos cargar tu panel</h1>
       <p className="mb-8 text-sm text-muted">
-        Ocurrió un problema inesperado. Si sigue pasando, avisa al equipo: puede faltar ejecutar el SQL del Sprint 2.
+        No se pudo cargar esta sección. Vuelve a intentarlo; si el problema continúa, contacta al administrador.
       </p>
       <Button type="button" onClick={() => retry()} className="w-auto px-8">
         Reintentar

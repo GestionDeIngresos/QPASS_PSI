@@ -38,7 +38,7 @@ export function mensajeCaja(codigo: string) {
     QR_NO_VALIDO_PARA_EVENTO:
       'El QR no corresponde a una entrada de este evento.',
     CONVERSION_NO_CONFIGURADA:
-      'El equipo debe configurar la conversión Bs/punto de este evento antes de operar.',
+      'La conversión de este evento no está configurada. Contacta al administrador.',
     CONVERSION_INEXACTA:
       'Este importe no permite una conversión exacta a dos decimales. Revisa la tasa y el importe.',
     SALDO_INSUFICIENTE:
@@ -60,6 +60,6 @@ export function mensajeCaja(codigo: string) {
   }
   return (
     textos[codigo] ??
-    'No se pudo completar la operación. Comprueba la conexión y las migraciones del módulo.'
+    'No se pudo completar la operación. Revisa tu conexión y vuelve a intentarlo.'
   )
 }

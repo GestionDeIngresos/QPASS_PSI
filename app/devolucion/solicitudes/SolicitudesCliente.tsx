@@ -49,7 +49,7 @@ export function SolicitudesCliente({
     startTransition(async () => {
       try {
         const r = rechazar ? await rechazarSolicitud(s.id) : await aceptarSolicitud(s.id)
-        setMensajeAccion({ solicitudId: s.id, texto: r.error ?? (rechazar ? 'Solicitud rechazada. Los puntos reservados se liberaron.' : `Devolución simulada registrada: ${r.referencia}.`) })
+        setMensajeAccion({ solicitudId: s.id, texto: r.error ?? (rechazar ? 'Solicitud rechazada. Los puntos reservados se liberaron.' : `Devolución registrada: ${r.referencia}.`) })
         if (r.ok) router.refresh()
       } catch {
         setMensajeAccion({ solicitudId: s.id, texto: 'No se conoce el resultado. Reintenta esta misma solicitud o revisa el historial; no se descontará dos veces.' })
@@ -144,7 +144,7 @@ export function SolicitudesCliente({
       >
         <h2 id="confirmar-devolucion-titulo" className="text-xl font-bold">Confirmar devolución</h2>
         <p id="confirmar-devolucion-descripcion" className="mt-3 text-sm text-muted">
-          ¿Registrar una devolución simulada de {porConfirmar?.monto} puntos? No se realizará una transferencia bancaria.
+          ¿Confirmar la devolución de {porConfirmar?.monto} puntos?
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button type="button" autoFocus onClick={() => confirmacion.current?.close()} className="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold text-muted hover:text-white">Cancelar</button>

@@ -41,8 +41,7 @@ export async function HistorialCaja({
         Historial de {rol === 'recargador' ? 'recargas' : 'devoluciones'}
       </h1>
       <p className="text-sm text-muted">
-        Tus operaciones, conservadas con auditoría. Hora de Bolivia. Todos los
-        importes son simulados.
+        Consulta tus operaciones registradas. Los horarios corresponden a Bolivia.
       </p>
       <Form action={`/${rol}/historial`} className="flex flex-wrap items-end gap-3">
         <label>
@@ -70,7 +69,7 @@ export async function HistorialCaja({
       )}
       {!!filas.length && <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card p-5 md:block">
         <table className="w-full text-left text-sm">
-          <caption className="sr-only">Operaciones registradas con importes simulados</caption>
+          <caption className="sr-only">Operaciones registradas </caption>
           <thead className="border-b border-border text-xs uppercase text-muted"><tr>
             {['Referencia', 'Cliente', 'Fecha · Bolivia', rol === 'recargador' ? 'Importe (Bs)' : 'Puntos', rol === 'recargador' ? 'Puntos' : 'Importe (Bs)', rol === 'recargador' ? 'Gestión y auditoría' : 'Evidencias'].map(titulo => <th key={titulo} scope="col" className="px-3 py-3 font-semibold">{titulo}</th>)}
           </tr></thead>
@@ -96,7 +95,7 @@ export async function HistorialCaja({
                 {d.comprobanteFirmado && <a href={d.comprobanteFirmado} target="_blank" rel="noreferrer" className="block text-cyan underline">Ver comprobante</a>}
                 {d.fotoFirmada && <a href={d.fotoFirmada} target="_blank" rel="noreferrer" className="block text-cyan underline">Ver foto</a>}
                 {!d.virtual && (!d.comprobanteFirmado || !d.fotoFirmada) && <p className="text-xs text-muted">Alguna evidencia no está disponible.</p>}
-                {d.virtual && <span className="text-xs text-muted">Devolución simulada</span>}
+                {d.virtual && <span className="text-xs text-muted">Devolución virtual</span>}
               </td>
             </tr>)}
           </tbody>
@@ -142,7 +141,7 @@ export async function HistorialCaja({
             </p>
             <p>
               {d.puntos} pts · {d.importe ?? 'Importe histórico no verificado'}{' '}
-              {d.importe ? 'Bs simulados' : ''}
+              {d.importe ? 'Bs' : ''}
             </p>
             {d.comprobanteFirmado && (
               <a

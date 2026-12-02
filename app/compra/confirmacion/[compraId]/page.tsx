@@ -31,8 +31,7 @@ export default async function ConfirmacionPage({ params }: { params: Promise<{ c
             </svg>
           </div>
           <h1 className="mt-6 text-3xl font-extrabold text-white">{pagado ? '¡Compra confirmada!' : 'Compra pendiente'}</h1>
-          <p className="mt-2 text-sm font-bold text-cyan">{simulada ? 'Compra histórica de prueba · Sin movimiento de dinero real.' : compra.metodo_pago === 'gratuito' ? 'Entradas gratuitas · Sin cobro.' : 'Pago por QR · Comprobante validado automáticamente.'}</p>
-          {!simulada && compra.metodo_pago !== 'gratuito' && <p className="mt-2 text-xs text-muted">La validación corresponde a los datos del comprobante y no constituye una confirmación bancaria.</p>}
+          <p className="mt-2 text-sm font-bold text-cyan">{compra.metodo_pago === 'gratuito' ? 'Entradas gratuitas.' : simulada ? 'Compra registrada.' : 'Pago por QR · Comprobante adjunto.'}</p>
           <p className="mt-2 text-sm text-muted">
             {pagado ? compra.para_terceros
               ? 'Compraste para otra persona. El destinatario puede consultar sus entradas y QR desde «Mis Compras» en su cuenta. Tú conservas este comprobante.'

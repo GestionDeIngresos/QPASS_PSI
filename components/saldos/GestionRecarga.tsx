@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { confirmarAjuste, enviarReporte } from '@/lib/saldos/actions'
 import type { ResultadoCaja } from '@/lib/saldos/types'
@@ -36,13 +36,10 @@ export function GestionRecarga({
   const ocupado = useRef(false)
   const router = useRouter()
   const key = `qpass:devb:${cuentaId}:gestion:${id}`
-  function recuperar() {
+  const recuperar = useCallback(() => {
     try {
       const raw = sessionStorage.getItem(key)
-      if (!raw) {
-        setMensaje('No hay intento pendiente.')
-        return
-      }
+      if (!raw) return
       const i = JSON.parse(raw) as Intento
       if (
         !uuidValido(i.solicitud) ||
@@ -56,17 +53,21 @@ export function GestionRecarga({
       setMonto(i.monto)
       setMotivo(i.motivo)
       setIncierto(i.enviado !== false)
-      setMensaje('Intento recuperado. Reintenta con los mismos datos.')
+      setMensaje('Hay una operación pendiente. Revisa sus datos antes de continuar.')
     } catch {
       setMensaje(
         'No se pudo recuperar el intento. Revisa el historial antes de iniciar otro.'
       )
     }
-  }
+  }, [key])
+  useEffect(() => {
+    const timer = setTimeout(recuperar, 0)
+    return () => clearTimeout(timer)
+  }, [recuperar])
   function preparar() {
     try {
       if (sessionStorage.getItem(key)) {
-        setMensaje('Recupera primero el intento guardado.')
+        recuperar()
         return
       }
       const i = {
@@ -157,15 +158,7 @@ export function GestionRecarga({
         Reportar o corregir recarga #{id}
       </summary>
       <div className="mt-3 space-y-3">
-        <button
-          type="button"
-          className="text-sm text-cyan underline"
-          disabled={pendiente || !!intento}
-          onClick={recuperar}
-        >
-          Recuperar intento pendiente
-        </button>
-        <label className="block">
+          <label className="block">
           Operación
           <select
             className={campo}
@@ -181,7 +174,7 @@ export function GestionRecarga({
         </label>
         {tipo === 'ajuste' && (
           <label className="block">
-            Importe total correcto (Bs simulados)
+            Importe total correcto (Bs)
             <input
               className={campo}
               inputMode="decimal"

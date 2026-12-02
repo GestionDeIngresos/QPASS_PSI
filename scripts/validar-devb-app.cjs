@@ -20,6 +20,8 @@ function cargar(archivo, deps = {}, globals = {}) {
     codigo,
     {
       exports,
+      setTimeout: (fn) => { fn(); return 0 },
+      clearTimeout() {},
       File,
       FormData,
       Uint8Array,
@@ -327,8 +329,8 @@ async function main() {
         cuentaId: 'X'
       })
     )
-    assert.match(configurada, /Conversión pendiente/)
-    assert.match(configurada, /Operación simulada/)
+    assert.match(configurada, /no está configurada/)
+    assert.doesNotMatch(configurada, /simulada|Recuperar intento|acuerdo del equipo/)
   })
   await test('caja recupera intento incierto tras recargar y no permite cancelar ni cambiar su payload', async () => {
     const memoria = new Map(),
@@ -344,6 +346,8 @@ async function main() {
       refCursor = 0,
       trabajo = Promise.resolve()
     const fakeReact = {
+      useCallback: (fn) => fn,
+      useEffect(fn) { fakeReact.efecto = fn },
       useState(inicial) {
         const n = cursor++
         if (!(n in estados)) estados[n] = inicial
@@ -449,7 +453,7 @@ async function main() {
     estados = []
     refs = []
     t = render()
-    boton(t, 'Recuperar intento').props.onClick()
+    fakeReact.efecto()
     t = render()
     assert.equal(boton(t, 'Cancelar revisión').props.disabled, true)
     boton(t, 'Reintentar mismo intento').props.onClick()
@@ -564,6 +568,8 @@ async function main() {
       removeItem: (k) => memoria.delete(k)
     }
     const react = {
+      useCallback: (fn) => fn,
+      useEffect(fn) { react.efecto = fn },
       useState(v) {
         const n = cursor++
         if (!(n in estados)) estados[n] = v
@@ -649,7 +655,7 @@ async function main() {
     estados = []
     refs = []
     t = render()
-    boton(t, 'Recuperar intento').props.onClick()
+    react.efecto()
     t = render()
     assert.equal(boton(t, 'Cancelar revisión').props.disabled, true)
     boton(t, 'Reintentar mismo').props.onClick()

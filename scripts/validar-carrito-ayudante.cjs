@@ -120,7 +120,7 @@ async function pruebas() {
       'react/jsx-runtime': jsx, '@/lib/ayudante/carrito': core,
     })
     const html = renderToStaticMarkup(React.createElement(componente.CatalogoCarrito, { datos: { estado: 'disponible', modo: 'demostracion', catalogo } }))
-    assert.match(html, /Demostración/); assert.match(html, /Total provisional/); assert.match(html, /No disponible/)
+    assert.match(html, /Demostración/); assert.match(html, /Total/); assert.match(html, /No disponible/)
     assert.doesNotMatch(html, /Bocadillo/); assert.doesNotMatch(html, /<form|action=/)
   })
   await probar('sin negocios del evento explica la asignacion y evita un selector vacio', async () => {

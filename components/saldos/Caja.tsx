@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { LectorQr } from '@/components/qr/LectorQr'
 import { FotoAcceso } from '@/components/supervisor/FotoAcceso'
@@ -69,13 +69,10 @@ export function Caja({
     sessionStorage.setItem(clave, JSON.stringify(i))
     setIntento(i)
   }
-  function recuperar() {
+  const recuperar = useCallback(() => {
     try {
       const raw = sessionStorage.getItem(clave)
-      if (!raw) {
-        setMensaje('No hay un intento pendiente en esta pestaña.')
-        return
-      }
+      if (!raw) return
       const i = JSON.parse(raw) as Intento
       if (
         !idValido(i.evento) ||
@@ -98,21 +95,23 @@ export function Caja({
           : null
       )
       setMensaje(
-        'Intento recuperado. Reintentar conserva su identificador y datos. Los archivos ya cargados permanecen vinculados.'
+        'Hay una operación pendiente. Revisa sus datos antes de continuar.'
       )
     } catch {
       setMensaje(
         'No se pudo recuperar el intento. No confirmes otra operación sin revisar primero el historial.'
       )
     }
-  }
+  }, [clave])
+  useEffect(() => {
+    const timer = setTimeout(recuperar, 0)
+    return () => clearTimeout(timer)
+  }, [recuperar])
   function preparar() {
     if (!persona || !importeValido(importe) || !tasa) return
     try {
       if (sessionStorage.getItem(clave)) {
-        setMensaje(
-          'Ya hay un intento guardado. Recupéralo antes de iniciar otro.'
-        )
+        recuperar()
         return
       }
       persistir({
@@ -122,7 +121,7 @@ export function Caja({
         solicitud: crypto.randomUUID()
       })
       setMensaje(
-        'Revisa los datos. Al confirmar se registrará una operación simulada.'
+        'Revisa los datos. Al confirmar se registrará una operación.'
       )
     } catch {
       setMensaje(
@@ -152,7 +151,7 @@ export function Caja({
             const archivo = tipo === 'comprobante' ? comprobante : foto
             if (!archivo) {
               setMensaje(
-                `Adjunta ${tipo === 'foto' ? 'la foto del usuario' : 'el comprobante simulado'}.`
+                `Adjunta ${tipo === 'foto' ? 'la foto del usuario' : 'el comprobante'}.`
               )
               return
             }
@@ -230,18 +229,6 @@ export function Caja({
     )
   return (
     <div className="mx-auto w-full max-w-2xl space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-7">
-      <p className="rounded-lg border border-yellow-400/40 p-3 text-sm text-yellow-200">
-        Operación simulada. No se realizan cobros ni transferencias bancarias
-        reales.
-      </p>
-      <button
-        type="button"
-        className={boton}
-        disabled={pendiente || !!intento}
-        onClick={recuperar}
-      >
-        Recuperar intento pendiente
-      </button>
       <label className="block space-y-2">
         Evento
         <select
@@ -263,7 +250,7 @@ export function Caja({
       <p className="text-sm text-muted">
         {tasa
           ? `Conversión configurada: ${tasa} Bs por punto.`
-          : 'Conversión pendiente de acuerdo del equipo. Puedes identificar al cliente y consultar su saldo; las operaciones monetarias están bloqueadas.'}
+          : 'La conversión de este evento no está configurada. Contacta al administrador para habilitar las operaciones.'}
       </p>
       <LectorQr
         disabled={bloqueado}
@@ -314,7 +301,7 @@ export function Caja({
       )}
       <label className="block space-y-2">
         {rol === 'recargador'
-          ? 'Importe recibido simulado (Bs)'
+          ? 'Importe recibido (Bs)'
           : 'Puntos a devolver'}
         <input
           className={campo}
@@ -339,7 +326,7 @@ export function Caja({
         <div className="space-y-4 rounded-xl border border-cyan/40 p-4">
           <p className="font-bold">
             {rol === 'recargador' ? 'Recargar' : 'Devolver'} {intento.importe}{' '}
-            {rol === 'recargador' ? 'Bs simulados' : 'puntos'} · evento #
+            {rol === 'recargador' ? 'Bs' : 'puntos'} · evento #
             {intento.evento}
           </p>
           <p className="break-all text-xs text-muted">
@@ -348,7 +335,7 @@ export function Caja({
           {rol === 'devolucion' && resultado?.estado !== 'confirmada' && (
             <>
               <label className="block space-y-2">
-                Comprobante de devolución simulada (imagen, máximo 2 MB)
+                Comprobante de devolución (imagen, máximo 2 MB)
                 {intento.comprobante ? (
                   <span className="block text-cyan">
                     Comprobante vinculado al intento.
@@ -405,7 +392,7 @@ export function Caja({
           {mensaje && <p role="alert" className="rounded-lg border border-border bg-bg p-3 text-sm text-white">{mensaje}</p>}
           {resultado && (resultado.estado === 'confirmada' ? (
             <div role="status" className="rounded-xl border border-cyan bg-cyan/10 p-4 text-cyan">
-              <p className="font-bold">Operación simulada registrada · {resultado.operacion.referencia}</p>
+              <p className="font-bold">Operación registrada · {resultado.operacion.referencia}</p>
               <p className="mt-1 text-sm">Puntos: {resultado.operacion.puntos} · Importe: {resultado.operacion.importe} Bs · Saldo resultante: {resultado.operacion.saldo} pts</p>
             </div>
           ) : <p role="alert" className="rounded-lg border border-pink/40 bg-pink/10 p-3 text-sm text-white">{resultado.mensaje}</p>)}
@@ -424,7 +411,7 @@ export function Caja({
                 ? progreso || 'Procesando…'
                 : resultado?.estado === 'incierto'
                   ? 'Reintentar mismo intento'
-                  : 'Confirmar operación simulada'}
+                  : 'Confirmar operación'}
             </button>
             <button
               className={boton}
@@ -451,7 +438,7 @@ export function Caja({
           className="space-y-1 rounded-xl border border-cyan p-4 text-cyan"
         >
           <p className="font-bold">
-            Operación simulada registrada · {resultado.operacion.referencia}
+            Operación registrada · {resultado.operacion.referencia}
           </p>
           <p>
             Puntos: {resultado.operacion.puntos} · Importe:{' '}

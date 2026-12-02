@@ -28,7 +28,7 @@ export async function eventosCaja(rol: RolCaja): Promise<EventoCaja[]> {
   const { data, error } = await supabase.rpc('devb_eventos', { p_rol: rol })
   if (error)
     throw new Error(
-      'No se pudieron consultar los eventos asignados. Comprueba la migración de Dev B.'
+      'No se pudieron consultar los eventos asignados. Vuelve a intentarlo.'
     )
   return data ?? []
 }
@@ -81,7 +81,7 @@ export async function leerMisSaldos(): Promise<SaldoPropio[]> {
   const { data, error } = await supabase.rpc('consultar_mis_saldos')
   if (error)
     throw new Error(
-      'No se pudieron consultar tus saldos. Comprueba la migración de Dev B.'
+      'No se pudieron consultar tus saldos. Vuelve a intentarlo.'
     )
   return data ?? []
 }

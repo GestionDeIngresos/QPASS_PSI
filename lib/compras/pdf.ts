@@ -113,9 +113,9 @@ export async function generarComprobantePdf(c: CompraConEntradas) {
   const w = doc.internal.pageSize.getWidth();
 
   const simulada = !c.metodo_pago || c.metodo_pago === 'simulado';
-  cabecera(doc, simulada ? 'Comprobante de prueba' : 'Comprobante de compra');
+  cabecera(doc, 'Comprobante de compra');
   doc.setFontSize(9);
-  doc.text(simulada ? 'SIMULACION - Sin movimiento de dinero real' : c.metodo_pago === 'gratuito' ? 'Entradas gratuitas - Sin cobro' : 'Pago por QR - Datos del comprobante validados; sin confirmacion bancaria', 14, 32);
+  doc.text(c.metodo_pago === 'gratuito' ? 'Entradas gratuitas' : simulada ? 'Compra registrada' : 'Pago por QR - Comprobante adjunto', 14, 32);
 
   doc.setTextColor(20, 20, 30);
   doc.setFont("helvetica", "bold");

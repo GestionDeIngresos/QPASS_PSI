@@ -87,7 +87,6 @@ export function PagoReserva({ pago, claveIntento, onCambiar }: { pago: PagoEntra
           <p>1. Escanea el QR con tu aplicación bancaria e ingresa exactamente <strong className="text-white">{formatearPrecio(Number(pago.total))}</strong>. El QR no fija el monto.</p>
           <p>2. Revisa los datos del destinatario en tu aplicación bancaria antes de confirmar.</p>
           <p>3. Guarda el comprobante y adjúntalo aquí para obtener tus entradas.</p>
-          <p className="rounded-xl border border-border bg-bg p-3 text-xs">El comprobante se guarda como respaldo. No se verifican automáticamente el destinatario, el monto ni la transferencia bancaria.</p>
         </div>
       </div>}
       <form onSubmit={enviar} className="mt-6 space-y-4">

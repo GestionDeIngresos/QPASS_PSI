@@ -22,7 +22,7 @@ export function CatalogoCarrito({ datos, onCambio }: { datos: DatosCatalogo; onC
     <section className="rounded-2xl border border-border bg-card p-6"><h2 className="text-lg font-bold">1. Catálogo de productos</h2>
       <p role="status" className="mt-4 text-sm text-muted">El catálogo aún no está disponible. No se han consultado productos para vender.</p></section>
     <section className="rounded-2xl border border-border bg-card p-6"><h2 className="text-lg font-bold">2. Carrito</h2>
-      <p className="mt-4 text-sm text-muted">Seleccionar productos se habilitará cuando esté disponible tu catálogo.</p><p className="mt-5 font-bold text-cyan">Total provisional: —</p></section>
+      <p className="mt-4 text-sm text-muted">Seleccionar productos se habilitará cuando esté disponible tu catálogo.</p><p className="mt-5 font-bold text-cyan">Total: —</p></section>
   </div>;
   const catalogo = datos.catalogo;
   const negocios = negociosPermitidos(catalogo);
@@ -50,7 +50,6 @@ export function CatalogoCarrito({ datos, onCambio }: { datos: DatosCatalogo; onC
     {datos.modo === 'demostracion' && <div role="status" className="rounded-xl border border-cyan/50 bg-cyan/10 p-4 text-sm text-cyan">
       <p className="font-bold">Demostración · Productos y negocios ficticios</p><p className="mt-1">Catálogo ficticio para simulación. Sin cobros reales.</p>
     </div>}
-    <p className="text-sm text-muted">Importes informativos: el cobro deberá verificar disponibilidad y recalcular precios vigentes antes de confirmarse.</p>
     {error && <p role="alert" className="rounded-lg border border-pink/40 p-3 text-sm text-accent">{error}</p>}
     {cambioPendiente !== null && <div role="alert" className="space-y-3 rounded-xl border border-pink/50 bg-card p-4">
       <p className="text-sm">Cambiar de negocio vaciará el carrito actual. ¿Deseas continuar?</p>
@@ -85,9 +84,8 @@ export function CatalogoCarrito({ datos, onCambio }: { datos: DatosCatalogo; onC
               <span className="break-all text-sm text-cyan">{l.subtotal} puntos</span></div>
           </li>)}
         </ul>}
-        <dl className="space-y-3 border-t border-border pt-4 text-sm"><div className="flex justify-between gap-3"><dt>Subtotal provisional</dt><dd className="break-all">{resumen.ok ? resumen.subtotal : '—'} puntos</dd></div>
-          <div className="flex justify-between gap-3 font-bold"><dt>Total provisional</dt><dd className="break-all text-cyan">{resumen.ok ? resumen.total : '—'} puntos</dd></div></dl>
-        <p className="text-xs text-muted">No se aplican cargos ni descuentos en esta vista previa. No es un comprobante de venta.</p>
+        <dl className="space-y-3 border-t border-border pt-4 text-sm"><div className="flex justify-between gap-3"><dt>Subtotal</dt><dd className="break-all">{resumen.ok ? resumen.subtotal : '—'} puntos</dd></div>
+          <div className="flex justify-between gap-3 font-bold"><dt>Total</dt><dd className="break-all text-cyan">{resumen.ok ? resumen.total : '—'} puntos</dd></div></dl>
       </section>
     </div>
   </div>;
